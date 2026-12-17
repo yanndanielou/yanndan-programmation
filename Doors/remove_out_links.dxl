@@ -3,12 +3,12 @@
 // Le rapport est egalement cree sur le partage Client.
 pragma runLim, 0
 
-string REPORT = "\\\\Client\\C$\\D\\Github\\yanndanielou-programmation\\Doors\\report.txt"
+string REPORT = "\\\\Client\\C$\\D\\Github\\yanndanielou-programmation\\Doors\\report.log"
 
-bool cible(string nom)
+bool cible(string targetIdentifier)
 {
-        return nom == "NExTEO_ATS_SFS_1406" ||
-               nom == "NExTEO_ATS_SFS_1424"
+        return targetIdentifier == "NExTEO_ATS_SFS_1406" ||
+               targetIdentifier == "NExTEO_ATS_SFS_1424"
 }
 
 Module sourceModule = current Module
@@ -27,7 +27,7 @@ if (null report)
 
 report << "Rapport de suppression des liens sortants\n"
 report << "Module source : " fullName(sourceModule) "\n"
-report << "Modules cibles : NExTEO_ATS_SFS_1406, NExTEO_ATS_SFS_1424\n\n"
+report << "Modules cibles (selectionnee via targetIdentifier) : NExTEO_ATS_SFS_1406, NExTEO_ATS_SFS_1424\n\n"
 
 int examinedCount = 0
 int deletedCount = 0
@@ -79,23 +79,27 @@ for obj in sourceModule do
                         continue
                 }
 
-                string targetName = name(targetModule)
+                // targetIdentifier est le nom du module cible pour appliquer
+                // exactement les noms configures ci-dessus.
+                string targetIdentifier = name(targetModule)
+                string targetObjectIdentifier = identifier(targetObject)
                 targetAbs = (targetAbsNo link) ""
                 report << "  Lien trouve : module de liens=" linkModuleName
                 report << ", objet source=" objNumber " (" objIdentifier ")"
-                report << ", sourceAbs=" sourceAbs ", module cible=" targetName
-                report << ", cibleAbs=" targetAbs "\n"
+                report << ", sourceAbs=" sourceAbs ", module cible=" targetIdentifier
+                report << ", cibleAbs=" targetAbs ", targetIdentifier=" targetIdentifier
+                report << ", targetObjectIdentifier=" targetObjectIdentifier "\n"
 
-                if (cible(targetName))
+                if (cible(targetObjectIdentifier))
                 {
-                        report << "    Suppression : objet " objNumber " (" objIdentifier ") -> " targetName "\n"
-                        print "Supprime : objet " objNumber " (" objIdentifier ") -> " targetName "\n"
+                        report << "    Suppression (targetIdentifier=" targetIdentifier ") : objet " objNumber " (" objIdentifier ")\n"
+                        print "Supprime (targetIdentifier=" targetIdentifier ") : objet " objNumber " (" objIdentifier ")\n"
                         delete link
                         deletedCount++
                 }
                 else
                 {
-                        report << "    Conserve : module cible hors liste (" targetName ")\n"
+                        report << "    Conserve : targetIdentifier hors liste (" targetIdentifier ")\n"
                 }
         }
 }
