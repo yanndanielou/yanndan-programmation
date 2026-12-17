@@ -8,9 +8,7 @@ string REPORT = "\\\\Client\\C$\\D\\Github\\yanndanielou-programmation\\Doors\\r
 bool cible(string nom)
 {
         return nom == "NExTEO_ATS_SFS_1406" ||
-               nom == "NExTEO_ATC_SFS_4871" ||
-               nom == "NExTEO_ATC_SFS_4872" ||
-               nom == "NExTEO_ATC_SFS_4873"
+               nom == "NExTEO_ATS_SFS_1424"
 }
 
 Module sourceModule = current Module
@@ -29,7 +27,7 @@ if (null report)
 
 report << "Rapport de suppression des liens sortants\n"
 report << "Module source : " fullName(sourceModule) "\n"
-report << "Modules cibles : NExTEO_ATC_SFS_4870, NExTEO_ATC_SFS_4871, NExTEO_ATC_SFS_4872, NExTEO_ATC_SFS_4873\n\n"
+report << "Modules cibles : NExTEO_ATS_SFS_1406, NExTEO_ATS_SFS_1424\n\n"
 
 int examinedCount = 0
 int deletedCount = 0
