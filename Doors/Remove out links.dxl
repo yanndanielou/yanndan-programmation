@@ -18,6 +18,7 @@ Link link
 
 for obj in sourceModule do {
     
+    print "Checking " identifier(obj)
     // Parcourt les liens sortants de l'objet.
     for link in obj -> "*" do {
         checkedCount++
