@@ -1,6 +1,9 @@
 // Export JSON des objets du module courant avec tous leurs attributs d'objet
 pragma runLim, 0
 
+print "Date courante : " today "\n"
+print "Heure courante : " clock "\n"
+
 Module m = current Module
 if (null m) {
     ack "Aucun module courant charge."
