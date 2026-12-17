@@ -2,7 +2,7 @@
 pragma runLim, 0
 
 print "Date courante : " today "\n"
-print "Heure courante : " clock "\n"
+//print "Heure courante : " now "\n"
 
 Module m = current Module
 if (null m) {
@@ -20,7 +20,8 @@ if (null workingDirectory || "" == workingDirectory) {
 print "Repertoire de travail du processus DOORS : " workingDirectory "\n"
 print "Attention : l'emplacement du fichier DXL n'est pas necessairement accessible par DXL.\n"
 
-string outputPath = "doors_module_dump.json"
+//string outputPath = "doors_module_dump.json"
+string outputPath = "\\\\Client\\C$\\D\\Github\\yanndanielou-programmation\\Doors\\doors_module_dump.json"
 
 string jsonEscape(string value)
 {
@@ -66,29 +67,29 @@ print "{\n"
 output << "  \"module\": \""
 print "  \"module\": \""
 output << jsonEscape(name(m))
-print jsonEscape(name(m))
+// print jsonEscape(name(m))
 output << "\",\n"
-print "\",\n"
+//print "\",\n"
 output << "  \"objects\": [\n"
-print "  \"objects\": [\n"
+//print "  \"objects\": [\n"
 
 for o in m do {
     if (!firstObject) {
         output << ",\n"
-        print ",\n"
+        //print ",\n"
     }
     firstObject = false
 
     output << "    {\n"
-    print "    {\n"
+    //print "    {\n"
     output << "      \"identifier\": \""
-    print "      \"identifier\": \""
+    //print "      \"identifier\": \""
     output << jsonEscape(identifier(o))
-    print jsonEscape(identifier(o))
+    //print jsonEscape(identifier(o))
     output << "\",\n"
-    print "\",\n"
+    //print "\",\n"
     output << "      \"attributes\": {\n"
-    print "      \"attributes\": {\n"
+    //print "      \"attributes\": {\n"
 
     firstAttribute = true
 
@@ -104,33 +105,33 @@ for o in m do {
 
             if (!firstAttribute) {
                 output << ",\n"
-                print ",\n"
+                //print ",\n"
             }
             firstAttribute = false
 
             output << "        \""
-            print "        \""
+            //print "        \""
             output << jsonEscape(attributeName)
-            print jsonEscape(attributeName)
+            //print jsonEscape(attributeName)
             output << "\": \""
-            print "\": \""
+            //print "\": \""
             output << jsonEscape(attributeValue)
-            print jsonEscape(attributeValue)
+            //print jsonEscape(attributeValue)
             output << "\""
-            print "\""
+            //print "\""
         }
     }
 
     output << "\n      }\n"
-    print "\n      }\n"
+    //print "\n      }\n"
     output << "    }"
-    print "    }"
+    //print "    }"
 }
 
 output << "\n  ]\n"
-print "\n  ]\n"
+//print "\n  ]\n"
 output << "}\n"
-print "}\n"
+//print "}\n"
 
 close output
 ack "Export termine."
