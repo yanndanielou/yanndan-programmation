@@ -1,0 +1,76 @@
+// Supprime les liens sortants des objets du module courant vers les modules
+// NExTEO_ATC_SFS_4870, 4871, 4872 et 4873.
+// Le rapport est egalement cree sur le partage Client.
+pragma runLim, 0
+
+string REPORT = "\\\\Client\\C$\\D\\Github\\yanndanielou-programmation\\Doors\\report.txt"
+
+bool cible(string nom)
+{
+        return nom == "NExTEO_ATC_SFS_4870" ||
+               nom == "NExTEO_ATC_SFS_4871" ||
+               nom == "NExTEO_ATC_SFS_4872" ||
+               nom == "NExTEO_ATC_SFS_4873"
+}
+
+Module sourceModule = current Module
+if (null sourceModule)
+{
+        ack "Aucun module courant charge."
+        halt
+}
+
+Stream report = write REPORT
+if (null report)
+{
+        ack "Impossible d'ecrire le rapport : " REPORT
+        halt
+}
+
+report << "Rapport de suppression des liens sortants\n"
+report << "Module source : " fullName(sourceModule) "\n"
+report << "Modules cibles : NExTEO_ATC_SFS_4870, NExTEO_ATC_SFS_4871, NExTEO_ATC_SFS_4872, NExTEO_ATC_SFS_4873\n\n"
+
+int examinedCount = 0
+int deletedCount = 0
+
+Object obj
+Link link
+
+for obj in sourceModule do
+{
+        if (isDeleted obj) continue
+
+        string objIdentifier = identifier(obj)
+        string objNumber = (obj."Absolute Number") ""
+
+        for link in obj -> "*" do
+        {
+                examinedCount++
+
+                ModuleVersion targetMv = targetVersion(link)
+                if (null targetMv) continue
+
+                string targetName = name(targetMv)
+                if (cible(targetName))
+                {
+                        report << "Supprime : objet " objNumber " (" objIdentifier ") -> " targetName "\n"
+                        print "Supprime : objet " objNumber " (" objIdentifier ") -> " targetName "\n"
+                        delete link
+                        deletedCount++
+                }
+
+                delete targetMv
+        }
+}
+
+save sourceModule
+
+report << "\nLiens sortants examines : " examinedCount "\n"
+report << "Liens supprimes : " deletedCount "\n"
+close report
+
+print "\nLiens sortants examines : " examinedCount "\n"
+print "Liens supprimes : " deletedCount "\n"
+print "Rapport : " REPORT "\n"
+ack "Traitement termine. " deletedCount " lien(s) supprime(s)."
