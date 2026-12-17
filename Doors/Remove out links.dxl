@@ -1,0 +1,44 @@
+// Supprime les liens sortants vers les deux modules ciblés
+pragma runLim, 0
+
+Module sourceModule = current Module
+if (null sourceModule) {
+    ack "Aucun module courant chargé."
+    halt
+}
+
+string targetModule1 = "NExTEO_ATC_SFS_4870"
+string targetModule2 = "NExTEO_ATC_SFS_5969"
+
+int deletedCount = 0
+int checkedCount = 0
+
+Object obj
+Link link
+
+for obj in sourceModule do {
+    
+    // Parcourt les liens sortants de l'objet.
+    for link in obj -> "*" do {
+        checkedCount++
+
+        ModuleVersion targetVersion = targetVersion(link)
+        if (null targetVersion) {
+            continue
+        }
+
+        // Nom court du module cible du lien.
+        string targetName = name(targetVersion)
+
+        if (targetName == targetModule1 ||
+            targetName == targetModule2) {
+            print "Suppression du lien depuis " identifier(obj) " vers " targetName "\n"
+
+            delete(link)
+            deletedCount++
+        }
+    }
+}
+
+print "Liens sortants examines : " checkedCount "\nLiens supprimes : " deletedCount "\n"
+ack "Traitement termine."
