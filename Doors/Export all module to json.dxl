@@ -1,0 +1,98 @@
+// Export JSON des objets du module courant avec tous leurs attributs d'objet
+pragma runLim, 0
+
+Module m = current Module
+if (null m) {
+    ack "Aucun module courant charge."
+    halt
+}
+
+string outputPath = getString("Chemin complet du fichier JSON", "\\Client\\C$\\D\\Github\\yanndanielou-programmation\\Doors\\doors_module_dump.json")
+if (null outputPath || "" == outputPath) {
+    halt
+}
+
+string jsonEscape(string value)
+{
+    Buffer result = create
+
+    int i
+    for (i = 0; i < length(value); i++) {
+        char c = value[i]
+
+        if (c == '"') {
+            result += "\\\""
+        } else if (c == '\\') {
+            result += "\\\\"
+        } else if (c == '\n') {
+            result += "\\n"
+        } else if (c == '\r') {
+            result += "\\r"
+        } else if (c == '\t') {
+            result += "\\t"
+        } else {
+            result += c
+        }
+    }
+
+    string escaped = string(result)
+    delete result
+    return escaped
+}
+
+Stream output = write outputPath
+if (null output) {
+    ack "Impossible d'ouvrir le fichier : " outputPath
+    halt
+}
+
+AttrDef ad
+Object o
+bool firstObject = true
+bool firstAttribute
+
+output << "{\n"
+output << "  \"module\": \"" jsonEscape(name(m)) "\",\n"
+output << "  \"objects\": [\n"
+
+for o in m do {
+    if (!firstObject) {
+        output << ",\n"
+    }
+    firstObject = false
+
+    output << "    {\n"
+    output << "      \"identifier\": \"" jsonEscape(identifier(o)) "\",\n"
+    output << "      \"attributes\": {\n"
+
+    firstAttribute = true
+
+    // Parcourt les attributs d'objet applicables au module.
+    for ad in m do {
+        if (ad.object) {
+            string attributeName = ad.name
+            string attributeValue = o.(attributeName)
+
+            if (null attributeValue) {
+                attributeValue = ""
+            }
+
+            if (!firstAttribute) {
+                output << ",\n"
+            }
+            firstAttribute = false
+
+            output << "        \"" jsonEscape(attributeName) "\": \"" 
+                   jsonEscape(attributeValue) "\""
+        }
+    }
+
+    output << "\n      }\n"
+    output << "    }"
+}
+
+output << "\n  ]\n"
+output << "}\n"
+
+close output
+ack "Export termine : " outputPath
