@@ -7,7 +7,7 @@ string REPORT = "\\\\Client\\C$\\D\\Github\\yanndanielou-programmation\\Doors\\r
 
 bool cible(string nom)
 {
-        return nom == "NExTEO_ATC_SFS_4870" ||
+        return nom == "NExTEO_ATS_SFS_1406" ||
                nom == "NExTEO_ATC_SFS_4871" ||
                nom == "NExTEO_ATC_SFS_4872" ||
                nom == "NExTEO_ATC_SFS_4873"
@@ -33,6 +33,9 @@ report << "Modules cibles : NExTEO_ATC_SFS_4870, NExTEO_ATC_SFS_4871, NExTEO_ATC
 
 int examinedCount = 0
 int deletedCount = 0
+int objectCount = 0
+int foundLinkCount = 0
+int unresolvedLinkCount = 0
 
 Object obj
 Link link
@@ -41,36 +44,77 @@ for obj in sourceModule do
 {
         if (isDeleted obj) continue
 
+        objectCount++
         string objIdentifier = identifier(obj)
         string objNumber = (obj."Absolute Number") ""
+        report << "Objet parcouru : " objNumber " (" objIdentifier "), niveau " ((level obj) "") "\n"
 
-        for link in obj -> "*" do
+        for link in all(obj -> "*") do
         {
                 examinedCount++
+                foundLinkCount++
 
-                ModuleVersion targetMv = targetVersion(link)
-                if (null targetMv) continue
+                string linkModuleName = ""
+                Module linkModule = module(link)
+                if (!null linkModule) linkModuleName = fullName(linkModule)
 
-                string targetName = name(targetMv)
+                string sourceAbs = (sourceAbsNo link) ""
+                string targetAbs = ""
+
+                Object targetObject = target(link)
+                if (null targetObject)
+                {
+                        unresolvedLinkCount++
+                        report << "  Lien trouve : module de liens=" linkModuleName
+                        report << ", objet source=" objNumber ", sourceAbs=" sourceAbs
+                        report << ", cible non resolue, sourceAbsoluteNumber=" sourceAbs "\n"
+                        continue
+                }
+
+                Module targetModule = module(targetObject)
+                if (null targetModule)
+                {
+                        unresolvedLinkCount++
+                        report << "  Lien trouve : module de liens=" linkModuleName
+                        report << ", objet source=" objNumber ", sourceAbs=" sourceAbs
+                        report << ", module cible non resolu\n"
+                        continue
+                }
+
+                string targetName = name(targetModule)
+                targetAbs = (targetAbsNo link) ""
+                report << "  Lien trouve : module de liens=" linkModuleName
+                report << ", objet source=" objNumber " (" objIdentifier ")"
+                report << ", sourceAbs=" sourceAbs ", module cible=" targetName
+                report << ", cibleAbs=" targetAbs "\n"
+
                 if (cible(targetName))
                 {
-                        report << "Supprime : objet " objNumber " (" objIdentifier ") -> " targetName "\n"
+                        report << "    Suppression : objet " objNumber " (" objIdentifier ") -> " targetName "\n"
                         print "Supprime : objet " objNumber " (" objIdentifier ") -> " targetName "\n"
                         delete link
                         deletedCount++
                 }
-
-                delete targetMv
+                else
+                {
+                        report << "    Conserve : module cible hors liste (" targetName ")\n"
+                }
         }
 }
 
 save sourceModule
 
-report << "\nLiens sortants examines : " examinedCount "\n"
+report << "\nResume\n"
+report << "Objets parcourus : " objectCount "\n"
+report << "Liens sortants trouves : " foundLinkCount "\n"
+report << "Liens sortants examines : " examinedCount "\n"
+report << "Liens dont la cible n'a pas pu etre resolue : " unresolvedLinkCount "\n"
 report << "Liens supprimes : " deletedCount "\n"
 close report
 
-print "\nLiens sortants examines : " examinedCount "\n"
+print "\nObjets parcourus : " objectCount "\n"
+print "Liens sortants trouves : " foundLinkCount "\n"
+print "Liens sortants examines : " examinedCount "\n"
 print "Liens supprimes : " deletedCount "\n"
 print "Rapport : " REPORT "\n"
 ack "Traitement termine. " deletedCount " lien(s) supprime(s)."
