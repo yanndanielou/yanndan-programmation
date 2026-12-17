@@ -7,10 +7,17 @@ if (null m) {
     halt
 }
 
-string outputPath = getString("Chemin complet du fichier JSON", "\\Client\\C$\\D\\Github\\yanndanielou-programmation\\Doors\\doors_module_dump.json")
-if (null outputPath || "" == outputPath) {
-    halt
+string workingDirectory = getenv("PWD")
+if (null workingDirectory || "" == workingDirectory) {
+    workingDirectory = getenv("CD")
 }
+if (null workingDirectory || "" == workingDirectory) {
+    workingDirectory = "(indisponible)"
+}
+print "Repertoire de travail du processus DOORS : " workingDirectory "\n"
+print "Attention : l'emplacement du fichier DXL n'est pas necessairement accessible par DXL.\n"
+
+string outputPath = "doors_module_dump.json"
 
 string jsonEscape(string value)
 {
@@ -35,7 +42,7 @@ string jsonEscape(string value)
         }
     }
 
-    string escaped = string(result)
+    string escaped = stringOf(result)
     delete result
     return escaped
 }
@@ -52,18 +59,33 @@ bool firstObject = true
 bool firstAttribute
 
 output << "{\n"
-output << "  \"module\": \"" jsonEscape(name(m)) "\",\n"
+print "{\n"
+output << "  \"module\": \""
+print "  \"module\": \""
+output << jsonEscape(name(m))
+print jsonEscape(name(m))
+output << "\",\n"
+print "\",\n"
 output << "  \"objects\": [\n"
+print "  \"objects\": [\n"
 
 for o in m do {
     if (!firstObject) {
         output << ",\n"
+        print ",\n"
     }
     firstObject = false
 
     output << "    {\n"
-    output << "      \"identifier\": \"" jsonEscape(identifier(o)) "\",\n"
+    print "    {\n"
+    output << "      \"identifier\": \""
+    print "      \"identifier\": \""
+    output << jsonEscape(identifier(o))
+    print jsonEscape(identifier(o))
+    output << "\",\n"
+    print "\",\n"
     output << "      \"attributes\": {\n"
+    print "      \"attributes\": {\n"
 
     firstAttribute = true
 
@@ -79,20 +101,33 @@ for o in m do {
 
             if (!firstAttribute) {
                 output << ",\n"
+                print ",\n"
             }
             firstAttribute = false
 
-            output << "        \"" jsonEscape(attributeName) "\": \"" 
-                   jsonEscape(attributeValue) "\""
+            output << "        \""
+            print "        \""
+            output << jsonEscape(attributeName)
+            print jsonEscape(attributeName)
+            output << "\": \""
+            print "\": \""
+            output << jsonEscape(attributeValue)
+            print jsonEscape(attributeValue)
+            output << "\""
+            print "\""
         }
     }
 
     output << "\n      }\n"
+    print "\n      }\n"
     output << "    }"
+    print "    }"
 }
 
 output << "\n  ]\n"
+print "\n  ]\n"
 output << "}\n"
+print "}\n"
 
 close output
-ack "Export termine : " outputPath
+ack "Export termine."
