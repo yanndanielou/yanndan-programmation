@@ -18,7 +18,14 @@ Link link
 
 for obj in sourceModule do {
     
-    print "Checking " identifier(obj)
+    int objLinkCount = 0
+
+    for link in obj -> "*" do {
+        objLinkCount++
+    }
+
+    print "Checking " identifier(obj) " liens sortants=" objLinkCount "\n"
+
     // Parcourt les liens sortants de l'objet.
     for link in obj -> "*" do {
         checkedCount++
