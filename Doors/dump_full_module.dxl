@@ -36,10 +36,7 @@ string jsonEscape(string value)
 string moduleVersionName(ModuleVersion mv)
 {
     if (null mv) return ""
-
-    Module vm = module(mv)
-    if (null vm) return ""
-    return fullName(vm)
+    return fullName(module(mv))
 }
 
 Module m = current Module
