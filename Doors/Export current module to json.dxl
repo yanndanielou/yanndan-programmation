@@ -124,6 +124,56 @@ for o in m do {
 
     output << "\n      }\n"
     //print "\n      }\n"
+    output << "      ,\"links\": [\n"
+
+    bool firstLink = true
+    Link l
+    Object linkedObject
+    Module linkedModule
+
+    // Liens sortants.
+    for l in o -> "*" do {
+        linkedObject = target l
+        if (!null linkedObject) {
+            if (!firstLink) {
+                output << ",\n"
+            }
+            firstLink = false
+
+            output << "        {\"direction\": \"outgoing\", "
+            output << "\"targetIdentifier\": \"" << jsonEscape(identifier(linkedObject)) << "\", "
+            linkedModule = module(linkedObject)
+            if (!null linkedModule) {
+                output << "\"targetModule\": \"" << jsonEscape(name(linkedModule)) << "\", "
+            } else {
+                output << "\"targetModule\": \"\", "
+            }
+            output << "\"attributes\": {}}"
+        }
+    }
+
+    // Liens entrants.
+    for l in o <- "*" do {
+        linkedObject = source l
+        if (!null linkedObject) {
+            if (!firstLink) {
+                output << ",\n"
+            }
+            firstLink = false
+
+            output << "        {\"direction\": \"incoming\", "
+            output << "\"sourceIdentifier\": \"" << jsonEscape(identifier(linkedObject)) << "\", "
+            linkedModule = module(linkedObject)
+            if (!null linkedModule) {
+                output << "\"sourceModule\": \"" << jsonEscape(name(linkedModule)) << "\", "
+            } else {
+                output << "\"sourceModule\": \"\", "
+            }
+            output << "\"attributes\": {}}"
+        }
+    }
+
+    output << "\n      ]"
     output << "    }"
     //print "    }"
 }
