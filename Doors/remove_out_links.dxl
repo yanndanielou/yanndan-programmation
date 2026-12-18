@@ -8,7 +8,7 @@ print today
 Date exportDate = today()
 string exportDateText = (exportDate "")
 
-string REPORT = "\\\\Client\\C$\\D\\Github\\yanndanielou-programmation\\Doors\\report_" exportDateText ".log"
+string REPORT = "\\\\Client\\C$\\D\\Github\\yanndanielou-programmation\\Doors\\output\\report_" exportDateText ".log"
 
 bool cible(string targetIdentifier)
 {
