@@ -64,7 +64,6 @@ for (moduleIndex = 0; moduleIndex < moduleCount; moduleIndex++) {
     Date todayDateAndTime = dateAndTime(today())
     Locale loc = userLocale
     string todayDateAndTimeStr = stringOf(todayDateAndTime , loc, "dddd, d MMMM yyyy")
-
     print "todayDateAndTimeStr  " todayDateAndTimeStr  "\n"
 
     Buffer dateSuffixBuffer = create
