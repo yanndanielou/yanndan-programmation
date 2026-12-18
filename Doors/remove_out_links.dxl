@@ -3,6 +3,8 @@
 // Le rapport est egalement cree sur le partage Client.
 pragma runLim, 0
 
+print today
+
 string REPORT = "\\\\Client\\C$\\D\\Github\\yanndanielou-programmation\\Doors\\report.log"
 
 bool cible(string targetIdentifier)
