@@ -12,13 +12,7 @@ moduleNames[5] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_AUTRES_ESSAIS
 moduleNames[6] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_AUTRES_ESSAIS_CPA_TestSpec"
 moduleNames[7] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_E-S_DOMAINES_CMC_CPA_TestSpec"
 moduleNames[8] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_ARCHIVAGE_PERF_TestSpec"
-
-// YANN
-// int moduleCount = 9
-
-// YANN
-moduleNames[0] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_ARCHIVAGE_PERF_TestSpec"
-int moduleCount = 1
+int moduleCount = 9
 
 Date exportDate = today()
 string exportDateText = (exportDate "")
@@ -136,7 +130,7 @@ for (moduleIndex = 0; moduleIndex < moduleCount; moduleIndex++)
                 }
         }
 
-        report << "  Resume du module\n"
+        report << "  Resume du module" fullName(sourceModule) " \n"
         report << "  Objets parcourus : " objectCount "\n"
         report << "  Liens sortants trouves : " foundLinkCount "\n"
         report << "  Liens sortants examines : " examinedCount "\n"
@@ -155,22 +149,18 @@ for (moduleIndex = 0; moduleIndex < moduleCount; moduleIndex++)
         print "Liens sortants examines : " examinedCount "\n"
         print "Liens supprimes : " deletedCount "\n"
 
-        ack "DOne, will save"
-        if (sourceModule != current Module) {
+        if (deletedCount > 0) {
+        // ack "Done, will save"
+        /*if (sourceModule != current Module) {
                 ack "Module courant different"
-        } else {
-                ack "Meme module"
+        }*/
+
+                flushDeletions()
+                save sourceModule
         }
-
-        // Après la première passe d'identification des liens :
-        flushDeletions()
-
-        save sourceModule
-        ack "Has saved"
+        // ack "Done, will close"
         close sourceModule
-        // Test d'une modification persistante sur un objet, uniquement si vous pouvez accepter temporairement cet attribut.
-        // obj."AttributeTest" = "save-test"
-        // save sourceModule
+
 }
 
 
