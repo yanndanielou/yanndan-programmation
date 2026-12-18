@@ -1,9 +1,9 @@
 // Exporte le module DOORS actuellement ouvert en JSON, objets, attributs et liens compris.
 // Le fichier est cree dans le repertoire de travail du processus DOORS.
-// Pour utiliser un autre emplacement, remplacer outputPath ci-dessous.
+// Le chemin utilise le nom du module courant comme nom de fichier.
 pragma runLim, 0
 
-string outputPath = "\\\\Client\\C$\\D\\Github\\yanndanielou-programmation\\Doors\\dump_full_module.json"
+print today
 
 string jsonEscape(string value)
 {
@@ -40,10 +40,13 @@ string moduleVersionName(ModuleVersion mv)
 }
 
 Module m = current Module
+
 if (null m) {
     ack "Aucun module courant charge."
     halt
 }
+
+string outputPath = "\\\\Client\\C$\\D\\Github\\yanndanielou-programmation\\Doors\\" name(m) ".json"
 
 Stream output = write outputPath
 if (null output) {
