@@ -1,18 +1,9 @@
-// Supprime les liens sortants des modules specifies vers les modules cibles.
+// Supprime les liens sortants des objets du module courant vers les modules
+// NExTEO_ATC_SFS_4870, 4871, 4872 et 4873.
 // Le rapport est egalement cree sur le partage Client.
 pragma runLim, 0
 
-string moduleNames[9]
-moduleNames[0] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_EDB_US-CMC_TestSpec"
-moduleNames[1] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_SOL_SpecTest"
-moduleNames[2] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_ATC_BORD-MR_TestSpec"
-moduleNames[3] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_TestSpec"
-moduleNames[4] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_ESSAIS-DE-BASE-CMC_CPA_TestSpec"
-moduleNames[5] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_AUTRES_ESSAIS_CMC_TestSpec"
-moduleNames[6] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_AUTRES_ESSAIS_CPA_TestSpec"
-moduleNames[7] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_E-S_DOMAINES_CMC_CPA_TestSpec"
-moduleNames[8] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_ARCHIVAGE_PERF_TestSpec"
-int moduleCount = 9
+print today
 
 Date exportDate = today()
 string exportDateText = (exportDate "")
@@ -21,8 +12,14 @@ string REPORT = "\\\\Client\\C$\\D\\Github\\yanndanielou-programmation\\Doors\\o
 
 bool cible(string targetIdentifier)
 {
-        return targetIdentifier == "NExTEO_ATS_SFS_1406" ||
-               targetIdentifier == "NExTEO_ATS_SFS_1424"
+        return targetIdentifier == "NExTEO_ATS_SFS"
+}
+
+Module sourceModule = current Module
+if (null sourceModule)
+{
+        ack "Aucun module courant charge."
+        halt
 }
 
 Stream report = write REPORT
@@ -33,37 +30,20 @@ if (null report)
 }
 
 report << "Rapport de suppression des liens sortants\n"
-report << "Modules cibles (selectionnee via targetIdentifier) : NExTEO_ATS_SFS_1406, NExTEO_ATS_SFS_1424\n\n"
+report << "Module source : " fullName(sourceModule) "\n"
+report << "Modules cibles (selectionnee via targetIdentifier) : NExTEO_ATS_SFS\n\n"
 
-int totalExaminedCount = 0
-int totalDeletedCount = 0
-int totalObjectCount = 0
-int totalFoundLinkCount = 0
-int totalUnresolvedLinkCount = 0
+int examinedCount = 0
+int deletedCount = 0
+int objectCount = 0
+int foundLinkCount = 0
+int unresolvedLinkCount = 0
 
 Object obj
 Link link
 
-int moduleIndex
-for (moduleIndex = 0; moduleIndex < moduleCount; moduleIndex++)
+for obj in sourceModule do
 {
-        Module sourceModule = read(moduleNames[moduleIndex], false, true)
-        if (null sourceModule)
-        {
-                report << "Impossible d'ouvrir le module : " moduleNames[moduleIndex] "\n"
-                continue
-        }
-
-        report << "Module source : " fullName(sourceModule) "\n"
-
-        int examinedCount = 0
-        int deletedCount = 0
-        int objectCount = 0
-        int foundLinkCount = 0
-        int unresolvedLinkCount = 0
-
-        for obj in sourceModule do
-        {
         if (isDeleted obj) continue
 
         objectCount++
@@ -114,7 +94,7 @@ for (moduleIndex = 0; moduleIndex < moduleCount; moduleIndex++)
                 report << ", cibleAbs=" targetAbs ", targetIdentifier=" targetIdentifier
                 report << ", targetObjectIdentifier=" targetObjectIdentifier "\n"
 
-                if (cible(targetObjectIdentifier))
+                if (cible(targetIdentifier))
                 {
                         report << "    Suppression (targetIdentifier=" targetIdentifier ") : objet " objNumber " (" objIdentifier ")\n"
                         print "Supprime (targetIdentifier=" targetIdentifier ") : objet " objNumber " (" objIdentifier ")\n"
@@ -126,43 +106,21 @@ for (moduleIndex = 0; moduleIndex < moduleCount; moduleIndex++)
                         report << "    Conserve : targetIdentifier hors liste (" targetIdentifier ")\n"
                 }
         }
-        }
-
-        save sourceModule
-        close sourceModule
-
-        report << "  Resume du module\n"
-        report << "  Objets parcourus : " objectCount "\n"
-        report << "  Liens sortants trouves : " foundLinkCount "\n"
-        report << "  Liens sortants examines : " examinedCount "\n"
-        report << "  Liens dont la cible n'a pas pu etre resolue : " unresolvedLinkCount "\n"
-        report << "  Liens supprimes : " deletedCount "\n\n"
-
-        totalObjectCount += objectCount
-        totalFoundLinkCount += foundLinkCount
-        totalExaminedCount += examinedCount
-        totalUnresolvedLinkCount += unresolvedLinkCount
-        totalDeletedCount += deletedCount
-
-        print "\nModule : " moduleNames[moduleIndex] "\n"
-        print "Objets parcourus : " objectCount "\n"
-        print "Liens sortants trouves : " foundLinkCount "\n"
-        print "Liens sortants examines : " examinedCount "\n"
-        print "Liens supprimes : " deletedCount "\n"
 }
 
-report << "\nResume global\n"
-report << "Objets parcourus : " totalObjectCount "\n"
-report << "Liens sortants trouves : " totalFoundLinkCount "\n"
-report << "Liens sortants examines : " totalExaminedCount "\n"
-report << "Liens dont la cible n'a pas pu etre resolue : " totalUnresolvedLinkCount "\n"
-report << "Liens supprimes : " totalDeletedCount "\n"
+save sourceModule
+
+report << "\nResume\n"
+report << "Objets parcourus : " objectCount "\n"
+report << "Liens sortants trouves : " foundLinkCount "\n"
+report << "Liens sortants examines : " examinedCount "\n"
+report << "Liens dont la cible n'a pas pu etre resolue : " unresolvedLinkCount "\n"
+report << "Liens supprimes : " deletedCount "\n"
 close report
 
-print "\nResume global\n"
-print "Objets parcourus : " totalObjectCount "\n"
-print "Liens sortants trouves : " totalFoundLinkCount "\n"
-print "Liens sortants examines : " totalExaminedCount "\n"
-print "Liens supprimes : " totalDeletedCount "\n"
+print "\nObjets parcourus : " objectCount "\n"
+print "Liens sortants trouves : " foundLinkCount "\n"
+print "Liens sortants examines : " examinedCount "\n"
+print "Liens supprimes : " deletedCount "\n"
 print "Rapport : " REPORT "\n"
-ack "Traitement termine. " totalDeletedCount " lien(s) supprime(s)."
+ack "Traitement termine. " deletedCount " lien(s) supprime(s)."
