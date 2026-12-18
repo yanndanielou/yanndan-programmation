@@ -128,9 +128,6 @@ for (moduleIndex = 0; moduleIndex < moduleCount; moduleIndex++)
         }
         }
 
-        save sourceModule
-        close sourceModule
-
         report << "  Resume du module\n"
         report << "  Objets parcourus : " objectCount "\n"
         report << "  Liens sortants trouves : " foundLinkCount "\n"
@@ -149,6 +146,9 @@ for (moduleIndex = 0; moduleIndex < moduleCount; moduleIndex++)
         print "Liens sortants trouves : " foundLinkCount "\n"
         print "Liens sortants examines : " examinedCount "\n"
         print "Liens supprimes : " deletedCount "\n"
+
+        save sourceModule
+        close sourceModule
 }
 
 report << "\nResume global\n"
