@@ -1,0 +1,168 @@
+// Supprime les liens sortants des modules specifies vers les modules cibles.
+// Le rapport est egalement cree sur le partage Client.
+pragma runLim, 0
+
+string moduleNames[9]
+moduleNames[0] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_EDB_US-CMC_TestSpec"
+moduleNames[1] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_SOL_SpecTest"
+moduleNames[2] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_ATC_BORD-MR_TestSpec"
+moduleNames[3] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_TestSpec"
+moduleNames[4] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_ESSAIS-DE-BASE-CMC_CPA_TestSpec"
+moduleNames[5] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_AUTRES_ESSAIS_CMC_TestSpec"
+moduleNames[6] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_AUTRES_ESSAIS_CPA_TestSpec"
+moduleNames[7] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_E-S_DOMAINES_CMC_CPA_TestSpec"
+moduleNames[8] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_ARCHIVAGE_PERF_TestSpec"
+int moduleCount = 9
+
+Date exportDate = today()
+string exportDateText = (exportDate "")
+
+string REPORT = "\\\\Client\\C$\\D\\Github\\yanndanielou-programmation\\Doors\\output\\report_" exportDateText ".log"
+
+bool cible(string targetIdentifier)
+{
+        return targetIdentifier == "NExTEO_ATS_SFS_1406" ||
+               targetIdentifier == "NExTEO_ATS_SFS_1424"
+}
+
+Stream report = write REPORT
+if (null report)
+{
+        ack "Impossible d'ecrire le rapport : " REPORT
+        halt
+}
+
+report << "Rapport de suppression des liens sortants\n"
+report << "Modules cibles (selectionnee via targetIdentifier) : NExTEO_ATS_SFS_1406, NExTEO_ATS_SFS_1424\n\n"
+
+int totalExaminedCount = 0
+int totalDeletedCount = 0
+int totalObjectCount = 0
+int totalFoundLinkCount = 0
+int totalUnresolvedLinkCount = 0
+
+Object obj
+Link link
+
+int moduleIndex
+for (moduleIndex = 0; moduleIndex < moduleCount; moduleIndex++)
+{
+        Module sourceModule = read(moduleNames[moduleIndex], false, true)
+        if (null sourceModule)
+        {
+                report << "Impossible d'ouvrir le module : " moduleNames[moduleIndex] "\n"
+                continue
+        }
+
+        report << "Module source : " fullName(sourceModule) "\n"
+
+        int examinedCount = 0
+        int deletedCount = 0
+        int objectCount = 0
+        int foundLinkCount = 0
+        int unresolvedLinkCount = 0
+
+        for obj in sourceModule do
+        {
+        if (isDeleted obj) continue
+
+        objectCount++
+        string objIdentifier = identifier(obj)
+        string objNumber = (obj."Absolute Number") ""
+        report << "Objet parcouru : " objNumber " (" objIdentifier "), niveau " ((level obj) "") "\n"
+
+        for link in all(obj -> "*") do
+        {
+                examinedCount++
+                foundLinkCount++
+
+                string linkModuleName = ""
+                Module linkModule = module(link)
+                if (!null linkModule) linkModuleName = fullName(linkModule)
+
+                string sourceAbs = (sourceAbsNo link) ""
+                string targetAbs = ""
+
+                Object targetObject = target(link)
+                if (null targetObject)
+                {
+                        unresolvedLinkCount++
+                        report << "  Lien trouve : module de liens=" linkModuleName
+                        report << ", objet source=" objNumber ", sourceAbs=" sourceAbs
+                        report << ", cible non resolue, sourceAbsoluteNumber=" sourceAbs "\n"
+                        continue
+                }
+
+                Module targetModule = module(targetObject)
+                if (null targetModule)
+                {
+                        unresolvedLinkCount++
+                        report << "  Lien trouve : module de liens=" linkModuleName
+                        report << ", objet source=" objNumber ", sourceAbs=" sourceAbs
+                        report << ", module cible non resolu\n"
+                        continue
+                }
+
+                // targetIdentifier est le nom du module cible pour appliquer
+                // exactement les noms configures ci-dessus.
+                string targetIdentifier = name(targetModule)
+                string targetObjectIdentifier = identifier(targetObject)
+                targetAbs = (targetAbsNo link) ""
+                report << "  Lien trouve : module de liens=" linkModuleName
+                report << ", objet source=" objNumber " (" objIdentifier ")"
+                report << ", sourceAbs=" sourceAbs ", module cible=" targetIdentifier
+                report << ", cibleAbs=" targetAbs ", targetIdentifier=" targetIdentifier
+                report << ", targetObjectIdentifier=" targetObjectIdentifier "\n"
+
+                if (cible(targetObjectIdentifier))
+                {
+                        report << "    Suppression (targetIdentifier=" targetIdentifier ") : objet " objNumber " (" objIdentifier ")\n"
+                        print "Supprime (targetIdentifier=" targetIdentifier ") : objet " objNumber " (" objIdentifier ")\n"
+                        delete link
+                        deletedCount++
+                }
+                else
+                {
+                        report << "    Conserve : targetIdentifier hors liste (" targetIdentifier ")\n"
+                }
+        }
+        }
+
+        save sourceModule
+        close sourceModule
+
+        report << "  Resume du module\n"
+        report << "  Objets parcourus : " objectCount "\n"
+        report << "  Liens sortants trouves : " foundLinkCount "\n"
+        report << "  Liens sortants examines : " examinedCount "\n"
+        report << "  Liens dont la cible n'a pas pu etre resolue : " unresolvedLinkCount "\n"
+        report << "  Liens supprimes : " deletedCount "\n\n"
+
+        totalObjectCount += objectCount
+        totalFoundLinkCount += foundLinkCount
+        totalExaminedCount += examinedCount
+        totalUnresolvedLinkCount += unresolvedLinkCount
+        totalDeletedCount += deletedCount
+
+        print "\nModule : " moduleNames[moduleIndex] "\n"
+        print "Objets parcourus : " objectCount "\n"
+        print "Liens sortants trouves : " foundLinkCount "\n"
+        print "Liens sortants examines : " examinedCount "\n"
+        print "Liens supprimes : " deletedCount "\n"
+}
+
+report << "\nResume global\n"
+report << "Objets parcourus : " totalObjectCount "\n"
+report << "Liens sortants trouves : " totalFoundLinkCount "\n"
+report << "Liens sortants examines : " totalExaminedCount "\n"
+report << "Liens dont la cible n'a pas pu etre resolue : " totalUnresolvedLinkCount "\n"
+report << "Liens supprimes : " totalDeletedCount "\n"
+close report
+
+print "\nResume global\n"
+print "Objets parcourus : " totalObjectCount "\n"
+print "Liens sortants trouves : " totalFoundLinkCount "\n"
+print "Liens sortants examines : " totalExaminedCount "\n"
+print "Liens supprimes : " totalDeletedCount "\n"
+print "Rapport : " REPORT "\n"
+ack "Traitement termine. " totalDeletedCount " lien(s) supprime(s)."
