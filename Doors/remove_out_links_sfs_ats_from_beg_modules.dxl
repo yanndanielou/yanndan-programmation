@@ -46,7 +46,8 @@ int moduleIndex
 for (moduleIndex = 0; moduleIndex < moduleCount; moduleIndex++)
 {
         print moduleNames[moduleIndex] "\n"
-        Module sourceModule = read(moduleNames[moduleIndex], false, true)
+        // Ouvre le module en mode Edition (a privilegier pour supprimer des liens).
+        Module sourceModule = edit(moduleNames[moduleIndex], false, true)
         if (null sourceModule)
         {
                 report << "Impossible d'ouvrir le module : " moduleNames[moduleIndex] "\n"
