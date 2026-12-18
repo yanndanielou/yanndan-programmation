@@ -45,6 +45,7 @@ Link link
 int moduleIndex
 for (moduleIndex = 0; moduleIndex < moduleCount; moduleIndex++)
 {
+        print moduleNames[moduleIndex] "\n"
         Module sourceModule = read(moduleNames[moduleIndex], false, true)
         if (null sourceModule)
         {
