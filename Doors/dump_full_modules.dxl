@@ -70,12 +70,20 @@ for (moduleIndex = 0; moduleIndex < moduleCount; moduleIndex++) {
     int dateSuffixStart = length(todayDateAndTimeStr) - 8
     int dateSuffixIndex
     for (dateSuffixIndex = dateSuffixStart; dateSuffixIndex < length(todayDateAndTimeStr); dateSuffixIndex++) {
-        dateSuffixBuffer += todayDateAndTimeStr[dateSuffixIndex]
+        char dateSuffixChar = todayDateAndTimeStr[dateSuffixIndex]
+        if (dateSuffixChar == ':') {
+            dateSuffixBuffer += "-"
+        } else {
+            dateSuffixBuffer += dateSuffixChar
+        }
     }
-    string outputDateSuffix = stringOf(dateSuffixBuffer)
+    string outputTimeSuffix = stringOf(dateSuffixBuffer)
     delete dateSuffixBuffer
 
-    string outputPath = "\\\\Client\\C$\\D\\Github\\yanndanielou-programmation\\Doors\\output\\" name(m) "_" outputDateSuffix ".json"
+    Date todayDateOnly = today()
+    string outputDateSuffix = (todayDateOnly "")
+
+    string outputPath = "\\\\Client\\C$\\D\\Github\\yanndanielou-programmation\\Doors\\output\\" name(m) "_" outputDateSuffix " at " outputTimeSuffix ".json"
 
     Stream output = write outputPath
     if (null output) {
