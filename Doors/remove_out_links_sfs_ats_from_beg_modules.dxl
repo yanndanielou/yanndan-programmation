@@ -12,7 +12,13 @@ moduleNames[5] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_AUTRES_ESSAIS
 moduleNames[6] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_AUTRES_ESSAIS_CPA_TestSpec"
 moduleNames[7] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_E-S_DOMAINES_CMC_CPA_TestSpec"
 moduleNames[8] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_ARCHIVAGE_PERF_TestSpec"
-int moduleCount = 9
+
+// YANN
+// int moduleCount = 9
+
+// YANN
+moduleNames[0] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_ARCHIVAGE_PERF_TestSpec"
+int moduleCount = 1
 
 Date exportDate = today()
 string exportDateText = (exportDate "")
@@ -47,7 +53,7 @@ for (moduleIndex = 0; moduleIndex < moduleCount; moduleIndex++)
 {
         print moduleNames[moduleIndex] "\n"
         // Ouvre le module en mode Edition (a privilegier pour supprimer des liens).
-        Module sourceModule = edit(moduleNames[moduleIndex], false, true)
+        Module sourceModule = edit(moduleNames[moduleIndex], true, true)
         if (null sourceModule)
         {
                 report << "Impossible d'ouvrir le module : " moduleNames[moduleIndex] "\n"
@@ -64,68 +70,68 @@ for (moduleIndex = 0; moduleIndex < moduleCount; moduleIndex++)
 
         for obj in sourceModule do
         {
-        if (isDeleted obj) continue
+                if (isDeleted obj) continue
 
-        objectCount++
-        string objIdentifier = identifier(obj)
-        string objNumber = (obj."Absolute Number") ""
-        report << "Objet parcouru : " objNumber " (" objIdentifier "), niveau " ((level obj) "") "\n"
+                objectCount++
+                string objIdentifier = identifier(obj)
+                string objNumber = (obj."Absolute Number") ""
+                report << "Objet parcouru : " objNumber " (" objIdentifier "), niveau " ((level obj) "") "\n"
 
-        for link in all(obj -> "*") do
-        {
-                examinedCount++
-                foundLinkCount++
-
-                string linkModuleName = ""
-                Module linkModule = module(link)
-                if (!null linkModule) linkModuleName = fullName(linkModule)
-
-                string sourceAbs = (sourceAbsNo link) ""
-                string targetAbs = ""
-
-                Object targetObject = target(link)
-                if (null targetObject)
+                for link in all(obj -> "*") do
                 {
-                        unresolvedLinkCount++
+                        examinedCount++
+                        foundLinkCount++
+
+                        string linkModuleName = ""
+                        Module linkModule = module(link)
+                        if (!null linkModule) linkModuleName = fullName(linkModule)
+
+                        string sourceAbs = (sourceAbsNo link) ""
+                        string targetAbs = ""
+
+                        Object targetObject = target(link)
+                        if (null targetObject)
+                        {
+                                unresolvedLinkCount++
+                                report << "  Lien trouve : module de liens=" linkModuleName
+                                report << ", objet source=" objNumber ", sourceAbs=" sourceAbs
+                                report << ", cible non resolue, sourceAbsoluteNumber=" sourceAbs "\n"
+                                continue
+                        }
+
+                        Module targetModule = module(targetObject)
+                        if (null targetModule)
+                        {
+                                unresolvedLinkCount++
+                                report << "  Lien trouve : module de liens=" linkModuleName
+                                report << ", objet source=" objNumber ", sourceAbs=" sourceAbs
+                                report << ", module cible non resolu\n"
+                                continue
+                        }
+
+                        // targetIdentifier est le nom du module cible pour appliquer
+                        // exactement les noms configures ci-dessus.
+                        string targetIdentifier = name(targetModule)
+                        string targetObjectIdentifier = identifier(targetObject)
+                        targetAbs = (targetAbsNo link) ""
                         report << "  Lien trouve : module de liens=" linkModuleName
-                        report << ", objet source=" objNumber ", sourceAbs=" sourceAbs
-                        report << ", cible non resolue, sourceAbsoluteNumber=" sourceAbs "\n"
-                        continue
-                }
+                        report << ", objet source=" objNumber " (" objIdentifier ")"
+                        report << ", sourceAbs=" sourceAbs ", module cible=" targetIdentifier
+                        report << ", cibleAbs=" targetAbs ", targetIdentifier=" targetIdentifier
+                        report << ", targetObjectIdentifier=" targetObjectIdentifier "\n"
 
-                Module targetModule = module(targetObject)
-                if (null targetModule)
-                {
-                        unresolvedLinkCount++
-                        report << "  Lien trouve : module de liens=" linkModuleName
-                        report << ", objet source=" objNumber ", sourceAbs=" sourceAbs
-                        report << ", module cible non resolu\n"
-                        continue
+                        if (cible(targetIdentifier))
+                        {
+                                report << "    Suppression (targetIdentifier=" targetIdentifier ") : objet " objNumber " (" objIdentifier ")\n"
+                                print "Supprime (targetIdentifier=" targetIdentifier ") : objet " objNumber " (" objIdentifier ")\n"
+                                delete link
+                                deletedCount++
+                        }
+                        else
+                        {
+                                report << "    Conserve : targetIdentifier hors liste (" targetIdentifier ")\n"
+                        }
                 }
-
-                // targetIdentifier est le nom du module cible pour appliquer
-                // exactement les noms configures ci-dessus.
-                string targetIdentifier = name(targetModule)
-                string targetObjectIdentifier = identifier(targetObject)
-                targetAbs = (targetAbsNo link) ""
-                report << "  Lien trouve : module de liens=" linkModuleName
-                report << ", objet source=" objNumber " (" objIdentifier ")"
-                report << ", sourceAbs=" sourceAbs ", module cible=" targetIdentifier
-                report << ", cibleAbs=" targetAbs ", targetIdentifier=" targetIdentifier
-                report << ", targetObjectIdentifier=" targetObjectIdentifier "\n"
-
-                if (cible(targetIdentifier))
-                {
-                        report << "    Suppression (targetIdentifier=" targetIdentifier ") : objet " objNumber " (" objIdentifier ")\n"
-                        print "Supprime (targetIdentifier=" targetIdentifier ") : objet " objNumber " (" objIdentifier ")\n"
-                        delete link
-                        deletedCount++
-                }
-                else
-                {
-                        report << "    Conserve : targetIdentifier hors liste (" targetIdentifier ")\n"
-                }
-        }
         }
 
         report << "  Resume du module\n"
@@ -147,8 +153,10 @@ for (moduleIndex = 0; moduleIndex < moduleCount; moduleIndex++)
         print "Liens sortants examines : " examinedCount "\n"
         print "Liens supprimes : " deletedCount "\n"
 
+        ack "DOne, will save"
         save sourceModule
-        close sourceModule
+        ack "Has saved"
+        //close sourceModule
 }
 
 report << "\nResume global\n"
