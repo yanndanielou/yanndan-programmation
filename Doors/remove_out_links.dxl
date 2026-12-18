@@ -5,7 +5,10 @@ pragma runLim, 0
 
 print today
 
-string REPORT = "\\\\Client\\C$\\D\\Github\\yanndanielou-programmation\\Doors\\report.log"
+Date exportDate = today()
+string exportDateText = (exportDate "")
+
+string REPORT = "\\\\Client\\C$\\D\\Github\\yanndanielou-programmation\\Doors\\report_" exportDateText ".log"
 
 bool cible(string targetIdentifier)
 {
