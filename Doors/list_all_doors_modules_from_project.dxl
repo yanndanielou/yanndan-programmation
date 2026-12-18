@@ -1,0 +1,68 @@
+// Liste recursive des dossiers, projets et modules situes sous ROOT.
+// Sortie : TSV (Type, Chemin, Nom) ; Type = Folder, Project, Formal (module), Link, Descriptive.
+// Lance en mode batch par l'explorateur DOORS (les variables ci-dessous sont ajustees par le serveur).
+// A verifier au premier essai selon la version de DOORS : type(), fullName(), folder().
+
+pragma runLim, 0
+
+string ROOT = "/Projects/TS RA MT/Realization Projects FR/1601_Paris_NExTEO"
+
+
+Date exportDate = today()
+string exportDateText = (exportDate "")
+
+string FICHIER = "output\\All modules in 1601_Paris_NExTEO" exportDateText ".tsv"
+int PROFONDEUR_MAX = 14
+
+Stream sortie = write FICHIER
+if (null sortie)
+{
+        print "Impossible d'ecrire : " FICHIER "\n"
+        halt
+}
+sortie << "Type\tChemin\tNom\n"
+
+int nbElements = 0
+
+void parcourir(Folder dossier, int prof)
+
+void parcourir(Folder dossier, int prof)
+{
+        Item it
+        string typeIt, nomIt, cheminIt, erreur
+        for it in dossier do
+        {
+                typeIt = type(it)
+                nomIt = name(it)
+                cheminIt = fullName(it)
+                sortie << (typeIt "\t" cheminIt "\t" nomIt "\n")
+                nbElements++
+                if ((typeIt == "Folder" || typeIt == "Project") && prof < PROFONDEUR_MAX)
+                {
+                        noError()
+                        Folder sous = folder(cheminIt)
+                        erreur = lastError()
+                        if (length erreur > 0)
+                        {
+                                print "Dossier illisible : " cheminIt " : " erreur "\n"
+                        }
+                        else if (!null sous)
+                        {
+                                parcourir(sous, prof + 1)
+                        }
+                }
+        }
+}
+
+noError()
+Folder racine = folder(ROOT)
+string erreurRacine = lastError()
+if (length erreurRacine > 0 || null racine)
+{
+        print "Chemin introuvable : " ROOT " " erreurRacine "\n"
+        close sortie
+        halt
+}
+parcourir(racine, 0)
+close sortie
+print "Arborescence : " nbElements " element(s) sous " ROOT "\n"
