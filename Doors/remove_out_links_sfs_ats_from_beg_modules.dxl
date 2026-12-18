@@ -126,6 +126,8 @@ for (moduleIndex = 0; moduleIndex < moduleCount; moduleIndex++)
                                 print "Supprime (targetIdentifier=" targetIdentifier ") : objet " objNumber " (" objIdentifier ")\n"
                                 delete link
                                 deletedCount++
+                                
+                                //save(sourceModule)
                         }
                         else
                         {
@@ -154,10 +156,23 @@ for (moduleIndex = 0; moduleIndex < moduleCount; moduleIndex++)
         print "Liens supprimes : " deletedCount "\n"
 
         ack "DOne, will save"
+        if (sourceModule != current Module) {
+                ack "Module courant different"
+        } else {
+                ack "Meme module"
+        }
+
+        // Après la première passe d'identification des liens :
+        flushDeletions()
+
         save sourceModule
         ack "Has saved"
-        //close sourceModule
+        close sourceModule
+        // Test d'une modification persistante sur un objet, uniquement si vous pouvez accepter temporairement cet attribut.
+        // obj."AttributeTest" = "save-test"
+        // save sourceModule
 }
+
 
 report << "\nResume global\n"
 report << "Objets parcourus : " totalObjectCount "\n"
