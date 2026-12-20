@@ -5,7 +5,7 @@ pragma runLim, 0
 
 print today
 
-string REPORT = "\\\\Client\\C$\\D\\Github\\yanndanielou-programmation\\Doors\\output\\report_" current_timestamp_to_string_for_file_suffix() ".log"
+string REPORT = "output\\report_" current_timestamp_to_string_for_file_suffix() ".log"
 
 bool cible(string targetIdentifier)
 {
