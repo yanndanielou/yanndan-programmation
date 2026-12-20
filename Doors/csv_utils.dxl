@@ -1,0 +1,54 @@
+Skip split_csv(string items_split_by_comma)
+{
+    Skip items = create
+    Buffer currentItem = create
+    int itemIndex = 0
+
+    int characterIndex
+    for (characterIndex = 0; characterIndex <= length(items_split_by_comma); characterIndex++) {
+        if (characterIndex == length(items_split_by_comma) ||
+            items_split_by_comma[characterIndex] == ',') {
+            string item = stringOf(currentItem)
+            put(items, itemIndex, item)
+            itemIndex++
+
+            delete currentItem
+            currentItem = create
+        } else {
+            currentItem += items_split_by_comma[characterIndex]
+        }
+    }
+
+    delete currentItem
+    return items
+}
+
+int csv_item_count(string items_split_by_comma)
+{
+    int count = 1
+
+    int characterIndex
+    for (characterIndex = 0; characterIndex < length(items_split_by_comma); characterIndex++) {
+        if (items_split_by_comma[characterIndex] == ',') {
+            count++
+        }
+    }
+
+    return count
+}
+
+void print_csv_items(string items_split_by_comma)
+{
+    Skip items = split_csv(items_split_by_comma)
+    int itemCount = csv_item_count(items_split_by_comma)
+
+    int itemIndex
+    for (itemIndex = 0; itemIndex < itemCount; itemIndex++) {
+        string item
+        if (find(items, itemIndex, item)) {
+            print item "\n"
+        }
+    }
+
+    delete items
+}
