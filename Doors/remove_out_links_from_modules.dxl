@@ -77,10 +77,10 @@ bool must_remove_link(Stream full_report_with_debug, string targetIdentifier, st
         return false
 }
 
-void remove_links_from_modules_with_criterias(string moduleNames[], int moduleCount, string targetIdentifierToRemoveCsv, string targetObjectIdentifierToRemoveCsv, bool no_operation)
+void remove_links_from_modules_with_criterias(string report_prefix, string moduleNames[], int moduleCount, string targetIdentifierToRemoveCsv, string targetObjectIdentifierToRemoveCsv, bool no_operation)
 {
-        string full_report_with_debug_path = "output\\report_with_debug_" current_timestamp_to_string_for_file_suffix() ".log"
-        string changes_report_path = "output\\report_changes_" current_timestamp_to_string_for_file_suffix() ".log"
+        string full_report_with_debug_path = "output\\" report_prefix " report_with_debug_" current_timestamp_to_string_for_file_suffix() ".log"
+        string changes_report_path = "output\\" report_prefix " report_changes_" current_timestamp_to_string_for_file_suffix() ".log"
 
         Stream full_report_with_debug = write full_report_with_debug_path
         Stream all_changes_report = write changes_report_path
@@ -184,8 +184,8 @@ void remove_links_from_modules_with_criterias(string moduleNames[], int moduleCo
 
                                 if (must_remove_link(full_report_with_debug, targetIdentifier, targetObjectIdentifier, targetIdentifierToRemoveCsv, targetObjectIdentifierToRemoveCsv))
                                 {
-                                        full_report_with_debug << "    Suppression (targetIdentifier=" targetIdentifier ", targetObjectIdentifier=" targetObjectIdentifier " ) : objet " objNumber " (" objIdentifier ")\n"
-                                        all_changes_report << "    Suppression " targetObjectIdentifier targetIdentifier " de " objIdentifier "\n"
+                                        full_report_with_debug << "\tSuppression (targetIdentifier=" targetIdentifier ", targetObjectIdentifier=" targetObjectIdentifier " ) : objet " objNumber " (" objIdentifier ")\n"
+                                        all_changes_report << "\tSuppression\t" targetObjectIdentifier "\tde\t" objIdentifier "\n"
                                         print "Supprime (targetIdentifier=" targetIdentifier " de " objIdentifier "\n"
                                         delete link
                                         deletedCount++
