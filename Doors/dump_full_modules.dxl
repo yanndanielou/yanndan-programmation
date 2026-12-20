@@ -42,7 +42,7 @@ string moduleVersionName(ModuleVersion mv)
     return fullName(module(mv))
 }
 
-void dump_all_modules(string moduleNames[], int moduleCount)
+void dump_all_modules(string moduleNames[], int moduleCount, bool include_timetsamp_suffix, bool display_popup)
 {        
 
     int moduleIndex
@@ -53,9 +53,16 @@ void dump_all_modules(string moduleNames[], int moduleCount)
             continue
         }
 
-    
-        
-        string outputPath = "output\\" name(m) "_" current_timestamp_to_string_for_file_suffix() ".json"
+           
+        string outputPath = ""
+        if(include_timetsamp_suffix)
+        {
+            outputPath = "output\\" name(m) ".json"
+        }
+        else
+        {
+            outputPath = "output\\" name(m) "_" current_timestamp_to_string_for_file_suffix() ".json"
+        }
 
         Stream output = write outputPath
         if (null output) {
@@ -182,6 +189,9 @@ void dump_all_modules(string moduleNames[], int moduleCount)
         close m
     }
 
-    ack "Export de tous les modules termine."
+    if(display_popup)
+    {
+        ack "Export de tous les modules termine."
+    }
 
 }
