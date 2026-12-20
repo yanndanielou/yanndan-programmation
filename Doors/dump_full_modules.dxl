@@ -2,8 +2,6 @@
 // Les noms des modules sont configures dans les premieres lignes apres pragma.
 // Le chemin utilise le nom de chaque module et la date courante.
 pragma runLim, 0
-#include "current_timestamp.dxl"
-#include "csv_utils.dxl"
 
 // Parametres: ajoutez les noms complets des modules a exporter.
 // Exemple: "/Projet/Module 1"
@@ -68,11 +66,11 @@ void dump_all_modules_csv(string modules_names_csv, bool include_timetsamp_suffi
             string outputPath = ""
             if(include_timetsamp_suffix)
             {
-                outputPath = "output\\" name(m) ".json"
+                outputPath = "output\\" name(m) "_" current_timestamp_to_string_for_file_suffix() ".json"
             }
             else
             {
-                outputPath = "output\\" name(m) "_" current_timestamp_to_string_for_file_suffix() ".json"
+                outputPath = "output\\" name(m) ".json"
             }
 
             Stream output = write outputPath
