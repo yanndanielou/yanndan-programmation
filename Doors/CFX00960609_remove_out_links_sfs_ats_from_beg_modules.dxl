@@ -165,11 +165,6 @@ for (moduleIndex = 0; moduleIndex < moduleCount; moduleIndex++)
         print "Liens supprimes : " deletedCount "\n"
 
         if (deletedCount > 0) {
-        // ack "Done, will save"
-        /*if (sourceModule != current Module) {
-                ack "Module courant different"
-        }*/
-
                 flushDeletions()
                 save sourceModule
         }
