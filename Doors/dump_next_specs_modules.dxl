@@ -1,0 +1,76 @@
+// Exporte plusieurs modules DOORS en JSON, objets, attributs et liens compris.
+// Les noms des modules sont configures dans les premieres lignes apres pragma.
+// Le chemin utilise le nom de chaque module et la date courante.
+pragma runLim, 0
+#include "current_timestamp.dxl"
+#include "csv_utils.dxl"
+#include "dump_full_modules.dxl"
+
+print dateAndTime(today())
+
+string ROOT = "/Projects/TS RA MT/Realization Projects FR/1601_Paris_NExTEO/01_SRS"
+
+
+string FICHIER = "output\\All modules in 1601_Paris_NExTEO" current_timestamp_to_string_for_file_suffix() ".tsv"
+int PROFONDEUR_MAX = 14
+
+Stream sortie = write FICHIER
+if (null sortie)
+{
+        print "Impossible d'ecrire : " FICHIER "\n"
+        halt
+}
+sortie << "Type\tChemin\tNom\n"
+
+int nbElements = 0
+
+void parcourir(Folder dossier, int prof)
+
+void parcourir(Folder dossier, int prof)
+{
+        Item it
+        string typeIt, nomIt, cheminIt, erreur
+        for it in dossier do
+        {
+                typeIt = type(it)
+                nomIt = name(it)
+                cheminIt = fullName(it)
+                sortie << (typeIt "\t" cheminIt "\t" nomIt "\n")
+                nbElements++
+                if (typeIt == "Formal")
+                {
+                    dump_all_modules_csv(cheminIt, true, false)
+                    dump_all_modules_csv(cheminIt, false, false)
+                }
+                if ((typeIt == "Folder" || typeIt == "Project") && prof < PROFONDEUR_MAX)
+                {
+                        noError()
+                        Folder sous = folder(cheminIt)
+                        erreur = lastError()
+                        if (length erreur > 0)
+                        {
+                                print "Dossier illisible : " cheminIt " : " erreur "\n"
+                        }
+                        else if (!null sous)
+                        {
+                                parcourir(sous, prof + 1)
+                        }
+                }
+        }
+}
+
+noError()
+Folder racine = folder(ROOT)
+string erreurRacine = lastError()
+if (length erreurRacine > 0 || null racine)
+{
+        print "Chemin introuvable : " ROOT " " erreurRacine "\n"
+        close sortie
+        halt
+}
+parcourir(racine, 0)
+close sortie
+print "Arborescence : " nbElements " element(s) sous " ROOT "\n"
+
+
+ack "Export de tous les modules NEXT termine."
