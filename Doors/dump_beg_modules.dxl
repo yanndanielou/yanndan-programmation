@@ -1,0 +1,10 @@
+// Exporte plusieurs modules DOORS en JSON, objets, attributs et liens compris.
+// Les noms des modules sont configures dans les premieres lignes apres pragma.
+// Le chemin utilise le nom de chaque module et la date courante.
+pragma runLim, 0
+#include "next_beg_modules.dxl"
+#include "dump_full_modules.dxl"
+
+
+dump_all_modules(beg_modules_names, beg_modules_count)
+
