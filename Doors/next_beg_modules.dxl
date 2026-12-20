@@ -1,11 +1,11 @@
-string moduleNames[9]
-moduleNames[0] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_EDB_US-CMC_TestSpec"
-moduleNames[1] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_SOL_SpecTest"
-moduleNames[2] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_ATC_BORD-MR_TestSpec"
-moduleNames[3] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_TestSpec"
-moduleNames[4] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_ESSAIS-DE-BASE-CMC_CPA_TestSpec"
-moduleNames[5] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_AUTRES_ESSAIS_CMC_TestSpec"
-moduleNames[6] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_AUTRES_ESSAIS_CPA_TestSpec"
-moduleNames[7] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_E-S_DOMAINES_CMC_CPA_TestSpec"
-moduleNames[8] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_ARCHIVAGE_PERF_TestSpec"
-int moduleCount = 9
+string beg_modules_names[9]
+beg_modules_names[0] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_EDB_US-CMC_TestSpec"
+beg_modules_names[1] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_SOL_SpecTest"
+beg_modules_names[2] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_ATC_BORD-MR_TestSpec"
+beg_modules_names[3] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_TestSpec"
+beg_modules_names[4] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_ESSAIS-DE-BASE-CMC_CPA_TestSpec"
+beg_modules_names[5] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_AUTRES_ESSAIS_CMC_TestSpec"
+beg_modules_names[6] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_AUTRES_ESSAIS_CPA_TestSpec"
+beg_modules_names[7] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_E-S_DOMAINES_CMC_CPA_TestSpec"
+beg_modules_names[8] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_ARCHIVAGE_PERF_TestSpec"
+int beg_modules_count = 9
