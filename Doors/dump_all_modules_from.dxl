@@ -1,0 +1,110 @@
+// Exporte plusieurs modules DOORS en JSON, objets, attributs et liens compris.
+// Les noms des modules sont configures dans les premieres lignes apres pragma.
+// Le chemin utilise le nom de chaque module et la date courante.
+pragma runLim, 0
+#include "current_timestamp.dxl"
+#include "csv_utils.dxl"
+#include "dump_full_modules.dxl"
+
+
+string text_after_last_slash_2(string text)
+{
+    int lastSlashIndex = -1
+    int characterIndex
+    for (characterIndex = 0; characterIndex < length(text); characterIndex++) {
+        if (text[characterIndex] == '/') {
+            lastSlashIndex = characterIndex
+        }
+    }
+
+    Buffer resultBuffer = create
+    for (characterIndex = lastSlashIndex + 1;
+         characterIndex < length(text);
+         characterIndex++) {
+        resultBuffer += text[characterIndex]
+    }
+    string result = stringOf(resultBuffer)
+    delete resultBuffer
+    return result
+}
+
+
+void parcourir_modules(Folder dossier, int prof, Stream sortie,
+                       Skip compteurs, int profondeurMax)
+{
+        Item it
+        string typeIt, nomIt, cheminIt, erreur
+
+        for it in dossier do
+        {
+                typeIt = type(it)
+                nomIt = name(it)
+                cheminIt = fullName(it)
+                sortie << (typeIt "\t" cheminIt "\t" nomIt "\n")
+
+                int nbElements = 0
+                if (find(compteurs, 0, nbElements)) {
+                        put(compteurs, 0, nbElements + 1)
+                }
+
+                if (typeIt == "Formal")
+                {
+                        dump_all_modules_csv(cheminIt, true, false)
+                }
+                if ((typeIt == "Folder" || typeIt == "Project") &&
+                    prof < profondeurMax)
+                {
+                        noError()
+                        Folder sous = folder(cheminIt)
+                        erreur = lastError()
+                        if (length erreur > 0)
+                        {
+                                print "Dossier illisible : " cheminIt " : " erreur "\n"
+                        }
+                        else if (!null sous)
+                        {
+                                parcourir_modules(sous, prof + 1, sortie,
+                                                  compteurs, profondeurMax)
+                        }
+                }
+        }
+}
+
+void dump_module_from_doors_folder(string module_path)
+{
+
+        //string root_folder_path = "/Projects/TS RA MT/Realization Projects FR/1601_Paris_NExTEO/01_SRS"
+        string root_folder_path = module_path
+        string root_folder_name = text_after_last_slash_2(root_folder_path)
+
+        string FICHIER = "output\\All modules in " root_folder_path " " current_timestamp_to_string_for_file_suffix() ".tsv"
+        int PROFONDEUR_MAX = 14
+
+        Stream sortie = write FICHIER
+        if (null sortie)
+        {
+                print "Impossible d'ecrire : " FICHIER "\n"
+                halt
+        }
+        sortie << "Type\tChemin\tNom\n"
+
+        Skip compteurs = create
+        put(compteurs, 0, 0)
+
+        noError()
+        Folder racine = folder(root_folder_path)
+        string erreurRacine = lastError()
+        if (length erreurRacine > 0 || null racine)
+        {
+                print "Chemin introuvable : " root_folder_path " " erreurRacine "\n"
+                close sortie
+                halt
+        }
+        parcourir_modules(racine, 0, sortie, compteurs, PROFONDEUR_MAX)
+        int nbElements = 0
+        find(compteurs, 0, nbElements)
+        delete compteurs
+        close sortie
+        print "Arborescence : " nbElements " element(s) sous " root_folder_path "\n"
+
+}
