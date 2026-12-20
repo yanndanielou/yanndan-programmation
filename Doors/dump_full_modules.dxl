@@ -62,7 +62,7 @@ string text_after_last_slash(string text)
     delete resultBuffer
     return result
 }
-void dump_module_in_json_path(string module_path, bool include_timetsamp_suffix, bool display_popup)
+void dump_module_in_json_by_path(string module_path, bool include_timetsamp_suffix, bool display_popup)
 {
         // print module_name "\n"
             // ack "Module " module_name
@@ -252,6 +252,89 @@ void dump_module_in_json_path(string module_path, bool include_timetsamp_suffix,
     }           
 }
 
+string tsvEscape(string value)
+{
+    Buffer result = create
+
+    int i
+    for (i = 0; i < length(value); i++) {
+        char c = value[i]
+        if (c == '\t') {
+            result += " "
+        } else if (c == '\n') {
+            result += " "
+        } else if (c == '\r') {
+            result += " "
+        } else {
+            result += c
+        }
+    }
+
+    string escaped = stringOf(result)
+    delete result
+    return escaped
+}
+
+string object_attribute_value(Object o, string attributeName)
+{
+    string value = o.(attributeName)
+    if (null value) return ""
+    return value
+}
+
+void dump_module_in_tsv_by_path(string module_path, bool include_timetsamp_suffix, bool display_popup)
+{
+    string module_path_last_part = text_after_last_slash(module_path)
+
+    string outputPath = ""
+    if (include_timetsamp_suffix) {
+        outputPath = "output\\" module_path_last_part "_" current_timestamp_to_string_for_file_suffix() ".tsv"
+    } else {
+        outputPath = "output\\" module_path_last_part ".tsv"
+    }
+
+    Stream output = write outputPath
+    if (null output) {
+        print "Impossible d'ouvrir le fichier : " outputPath "\n"
+        return
+    }
+
+    Module m = read(module_path, false, true)
+    if (null m) {
+        print "Impossible d'ouvrir le module : " module_path "\n"
+        close output
+        return
+    }
+
+    output << "identifier\tIADT\tREQ Comment\tREQ Statement\tIADT Actions\tIADT Comment\tNumber of out links\n"
+
+    Object o
+    Link l
+    for o in m do {
+        if (isDeleted o) continue
+
+        int outgoingLinkCount = 0
+        for l in all(o -> "*") do {
+            outgoingLinkCount++
+        }
+
+        output << tsvEscape(identifier(o)) << "\t"
+        output << tsvEscape(object_attribute_value(o, "IADT")) << "\t"
+        output << tsvEscape(object_attribute_value(o, "REQ Comment")) << "\t"
+        output << tsvEscape(object_attribute_value(o, "REQ Statement")) << "\t"
+        output << tsvEscape(object_attribute_value(o, "IADT Actions")) << "\t"
+        output << tsvEscape(object_attribute_value(o, "IADT Comment")) << "\t"
+        output << (outgoingLinkCount "") << "\n"
+    }
+
+    close output
+    close m
+
+    if (display_popup) {
+        ack "Export TSV termine : " outputPath
+    }
+}
+
 void dump_to_json_all_modules_names_given_as_csv(string modules_names_csv, bool include_timetsamp_suffix, bool display_popup)
 {      
     Skip moduleNamesSkip = split_csv(modules_names_csv)
@@ -265,7 +348,7 @@ void dump_to_json_all_modules_names_given_as_csv(string modules_names_csv, bool 
 
         if (find(moduleNamesSkip, moduleIndex, module_path))
         {
-            dump_module_in_json_path(module_path, include_timetsamp_suffix, false)
+            dump_module_in_json_by_path(module_path, include_timetsamp_suffix, false)
         }
     }
 
