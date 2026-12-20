@@ -4,7 +4,7 @@ string current_timestamp_to_string_for_file_suffix()
      Date todayDateAndTime = dateAndTime(today())
     Locale loc = userLocale
     string todayDateAndTimeStr = stringOf(todayDateAndTime , loc, "dddd, d MMMM yyyy")
-    print "todayDateAndTimeStr  " todayDateAndTimeStr  "\n"
+    print todayDateAndTimeStr  "\n"
 
     Buffer dateSuffixBuffer = create
     int dateSuffixStart = length(todayDateAndTimeStr) - 8

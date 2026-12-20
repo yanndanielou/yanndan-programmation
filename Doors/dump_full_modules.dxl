@@ -50,33 +50,61 @@ void dump_all_modules_csv(string modules_names_csv, bool include_timetsamp_suffi
     int moduleIndex
     for (moduleIndex = 0; moduleIndex < moduleCount; moduleIndex++) 
     {
-        string module_name
+        string module_path
 
-        if (find(moduleNamesSkip, moduleIndex, module_name))
+
+        if (find(moduleNamesSkip, moduleIndex, module_path))
         {
+            int lastSlashIndex = -1
+            int characterIndex
+            for (characterIndex = 0; characterIndex < length(module_path); characterIndex++) {
+                if (module_path[characterIndex] == '/') {
+                    lastSlashIndex = characterIndex
+                }
+            }
+
+            Buffer modulePathLastPartBuffer = create
+            int modulePathLastPartIndex = lastSlashIndex + 1
+            for (characterIndex = modulePathLastPartIndex;
+                 characterIndex < length(module_path);
+                 characterIndex++) {
+                modulePathLastPartBuffer += module_path[characterIndex]
+            }
+            string module_path_last_part = stringOf(modulePathLastPartBuffer)
+            delete modulePathLastPartBuffer
+
             // print module_name "\n"
             // ack "Module " module_name
-
-            Module m = read(module_name, false, true)
-            if (null m) {
-                ack "Impossible d'ouvrir le module : " module_name
-                continue
-            }
 
             string outputPath = ""
             if(include_timetsamp_suffix)
             {
-                outputPath = "output\\" name(m) "_" current_timestamp_to_string_for_file_suffix() ".json"
+                outputPath = "output\\" module_path_last_part "_" current_timestamp_to_string_for_file_suffix() ".json"
             }
             else
             {
-                outputPath = "output\\" name(m) ".json"
+                outputPath = "output\\" module_path_last_part ".json"
+            }
+            Stream output = write outputPath
+
+            Module m = read(module_path, false, true)
+            if (null m) {
+                // ack "Impossible d'ouvrir le module : " module_name
+                print "Impossible d'ouvrir le module : " module_path "\n"
+                output << " Erreur!!\n"
+                output << "Impossible d'ouvrir le module : " module_path "\n"
+
+                close output
+                continue
             }
 
-            Stream output = write outputPath
             if (null output) {
-                ack "Impossible d'ouvrir le fichier : " outputPath
+                //ack "Impossible d'ouvrir le fichier : " outputPath
+                print "Impossible d'ouvrir le fichier : " outputPath "\n"
+                output << " Erreur!!\n"
+                output << "Impossible d'ouvrir le fichier : " outputPath "\n"
                 close m
+                close output
                 continue
             }
 
