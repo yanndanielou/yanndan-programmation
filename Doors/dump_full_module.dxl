@@ -2,6 +2,7 @@
 // Le fichier est cree dans le repertoire de travail du processus DOORS.
 // Le chemin utilise le nom du module courant comme nom de fichier.
 pragma runLim, 0
+#include "current_timestamp.dxl"
 
 print today
 
@@ -46,10 +47,8 @@ if (null m) {
     halt
 }
 
-Date exportDate = today()
-string exportDateText = (exportDate "")
 //string outputPath = "\\\\Client\\C$\\D\\Github\\yanndanielou-programmation\\Doors\\output\\" name(m) "_" exportDateText ".json"
-string outputPath = "output\\" name(m) "_" exportDateText ".json"
+string outputPath = "output\\" name(m) "_" current_timestamp_to_string_for_file_suffix() ".json"
 
 Stream output = write outputPath
 if (null output) {
