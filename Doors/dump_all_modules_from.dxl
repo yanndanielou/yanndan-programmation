@@ -49,7 +49,7 @@ void parcourir_modules(Folder dossier, int prof, Stream sortie,
 
                 if (typeIt == "Formal")
                 {
-                        dump_all_modules_csv(cheminIt, true, false)
+                        dump_to_json_all_modules_names_given_as_csv(cheminIt, true, false)
                 }
                 if ((typeIt == "Folder" || typeIt == "Project") &&
                     prof < profondeurMax)
