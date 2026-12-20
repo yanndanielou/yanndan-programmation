@@ -2,6 +2,7 @@
 // Les noms des modules sont configures dans les premieres lignes apres pragma.
 // Le chemin utilise le nom de chaque module et la date courante.
 pragma runLim, 0
+#include "current_timestamp.dxl"
 
 // Parametres: ajoutez les noms complets des modules a exporter.
 // Exemple: "/Projet/Module 1"
@@ -61,29 +62,9 @@ for (moduleIndex = 0; moduleIndex < moduleCount; moduleIndex++) {
         continue
     }
 
-    Date todayDateAndTime = dateAndTime(today())
-    Locale loc = userLocale
-    string todayDateAndTimeStr = stringOf(todayDateAndTime , loc, "dddd, d MMMM yyyy")
-    print "todayDateAndTimeStr  " todayDateAndTimeStr  "\n"
-
-    Buffer dateSuffixBuffer = create
-    int dateSuffixStart = length(todayDateAndTimeStr) - 8
-    int dateSuffixIndex
-    for (dateSuffixIndex = dateSuffixStart; dateSuffixIndex < length(todayDateAndTimeStr); dateSuffixIndex++) {
-        char dateSuffixChar = todayDateAndTimeStr[dateSuffixIndex]
-        if (dateSuffixChar == ':') {
-            dateSuffixBuffer += "-"
-        } else {
-            dateSuffixBuffer += dateSuffixChar
-        }
-    }
-    string outputTimeSuffix = stringOf(dateSuffixBuffer)
-    delete dateSuffixBuffer
-
-    Date todayDateOnly = today()
-    string outputDateSuffix = (todayDateOnly "")
-
-    string outputPath = "\\\\Client\\C$\\D\\Github\\yanndanielou-programmation\\Doors\\output\\" name(m) "_" outputDateSuffix " at " outputTimeSuffix ".json"
+   
+    
+    string outputPath = "\\\\Client\\C$\\D\\Github\\yanndanielou-programmation\\Doors\\output\\" name(m) "_" current_timestamp_to_string_for_file_suffix() ".json"
 
     Stream output = write outputPath
     if (null output) {
