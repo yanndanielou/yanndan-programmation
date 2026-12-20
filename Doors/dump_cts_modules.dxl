@@ -9,7 +9,7 @@ pragma runLim, 0
 
 print dateAndTime(today())
 
-dump_all_modules_csv(next_cts_modules_csv, false, false)
-dump_all_modules_csv(next_cts_modules_csv, true, false)
+dump_to_json_all_modules_names_given_as_csv(next_cts_modules_csv, false, false)
+dump_to_json_all_modules_names_given_as_csv(next_cts_modules_csv, true, false)
 
 ack "Export de tous les modules CTS termine."
