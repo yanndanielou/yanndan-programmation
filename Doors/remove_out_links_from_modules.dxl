@@ -61,14 +61,16 @@ bool target_object_identifier_is_in_csv(string targetObjectIdentifier, string ta
         return false
 }
 
-bool must_remove_link(string targetIdentifier, string targetObjectIdentifier, string targetIdentifierToRemoveCsv, string targetObjectIdentifierToRemoveCsv)
+bool must_remove_link(Stream full_report_with_debug, string targetIdentifier, string targetObjectIdentifier, string targetIdentifierToRemoveCsv, string targetObjectIdentifierToRemoveCsv)
 {
         if (target_identifier_is_in_csv(targetIdentifier, targetIdentifierToRemoveCsv)) {
-                print "targetIdentifier " targetIdentifier " is found\n"
+                //print "targetIdentifier " targetIdentifier " is found\n"
+                full_report_with_debug << "targetIdentifier " targetIdentifier " is found\n"
                 return true
         }
         if (target_object_identifier_is_in_csv(targetObjectIdentifier, targetObjectIdentifierToRemoveCsv)) {
-                print "targetObjectIdentifier " targetObjectIdentifier " is found\n"
+                //print "targetObjectIdentifier " targetObjectIdentifier " is found\n"
+                full_report_with_debug << "targetObjectIdentifier " targetObjectIdentifier " is found\n"
                 return true
         }
 
@@ -180,11 +182,11 @@ void remove_links_from_modules_with_criterias(string moduleNames[], int moduleCo
                                 full_report_with_debug << ", cibleAbs=" targetAbs ", targetIdentifier=" targetIdentifier
                                 full_report_with_debug << ", targetObjectIdentifier=" targetObjectIdentifier "\n"
 
-                                if (must_remove_link(targetIdentifier, targetObjectIdentifier, targetIdentifierToRemoveCsv, targetObjectIdentifierToRemoveCsv))
+                                if (must_remove_link(full_report_with_debug, targetIdentifier, targetObjectIdentifier, targetIdentifierToRemoveCsv, targetObjectIdentifierToRemoveCsv))
                                 {
                                         full_report_with_debug << "    Suppression (targetIdentifier=" targetIdentifier ", targetObjectIdentifier=" targetObjectIdentifier " ) : objet " objNumber " (" objIdentifier ")\n"
-                                        all_changes_report << "    Suppression (targetIdentifier=" targetIdentifier ", targetObjectIdentifier=" targetObjectIdentifier " ) : objet " objNumber " (" objIdentifier ")\n"
-                                        print "Supprime (targetIdentifier=" targetIdentifier ") : objet " objNumber " (" objIdentifier ")\n"
+                                        all_changes_report << "    Suppression " targetObjectIdentifier targetIdentifier " de " objIdentifier "\n"
+                                        print "Supprime (targetIdentifier=" targetIdentifier " de " objIdentifier "\n"
                                         delete link
                                         deletedCount++
                                 }
@@ -211,8 +213,8 @@ void remove_links_from_modules_with_criterias(string moduleNames[], int moduleCo
                         }
                         else
                         {
-                                //flushDeletions()
-                                //save sourceModule
+                                flushDeletions()
+                                save sourceModule
                         }
                 }
                 close sourceModule
