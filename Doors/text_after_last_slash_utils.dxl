@@ -1,0 +1,21 @@
+
+string text_after_last_slash(string text)
+{
+    int lastSlashIndex = -1
+    int characterIndex
+    for (characterIndex = 0; characterIndex < length(text); characterIndex++) {
+        if (text[characterIndex] == '/') {
+            lastSlashIndex = characterIndex
+        }
+    }
+
+    Buffer resultBuffer = create
+    for (characterIndex = lastSlashIndex + 1;
+         characterIndex < length(text);
+         characterIndex++) {
+        resultBuffer += text[characterIndex]
+    }
+    string result = stringOf(resultBuffer)
+    delete resultBuffer
+    return result
+}
