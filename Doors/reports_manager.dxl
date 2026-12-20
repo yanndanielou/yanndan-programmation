@@ -1,8 +1,6 @@
 
-
 void finalize_report_with_conclusions_and_close(Stream full_report_with_debug, Stream all_changes_report, int totalObjectCount, int totalFoundLinkCount, int totalExaminedCount, int totalUnresolvedLinkCount, int totalDeletedCount)
 {
-
     full_report_with_debug << "\nResume global\n"
     full_report_with_debug << "Objets parcourus : " totalObjectCount "\n"
     full_report_with_debug << "Liens sortants trouves : " totalFoundLinkCount "\n"
@@ -49,7 +47,7 @@ void append_report_with_modules_conclusion(Stream full_report_with_debug, Stream
     all_changes_report << "  Liens supprimes : " deletedCount "\n\n"
 
 
-    print "\nModule : " moduleNames[moduleIndex] "\n"
+    print "\nModule : " fullName(sourceModule) "\n"
     print "Objets parcourus : " objectCount "\n"
     print "Liens sortants trouves : " foundLinkCount "\n"
     print "Liens sortants examines : " examinedCount "\n"
