@@ -8,41 +8,31 @@ pragma runLim, 0
 
 print dateAndTime(today())
 
-string ROOT = "/Projects/TS RA MT/Realization Projects FR/1601_Paris_NExTEO/01_SRS"
 
-
-string FICHIER = "output\\All modules in 1601_Paris_NExTEO" current_timestamp_to_string_for_file_suffix() ".tsv"
-int PROFONDEUR_MAX = 14
-
-Stream sortie = write FICHIER
-if (null sortie)
-{
-        print "Impossible d'ecrire : " FICHIER "\n"
-        halt
-}
-sortie << "Type\tChemin\tNom\n"
-
-int nbElements = 0
-
-void parcourir(Folder dossier, int prof)
-
-void parcourir(Folder dossier, int prof)
+void parcourir_modules(Folder dossier, int prof, Stream sortie,
+                       Skip compteurs, int profondeurMax)
 {
         Item it
         string typeIt, nomIt, cheminIt, erreur
+
         for it in dossier do
         {
                 typeIt = type(it)
                 nomIt = name(it)
                 cheminIt = fullName(it)
                 sortie << (typeIt "\t" cheminIt "\t" nomIt "\n")
-                nbElements++
+
+                int nbElements = 0
+                if (find(compteurs, 0, nbElements)) {
+                        put(compteurs, 0, nbElements + 1)
+                }
+
                 if (typeIt == "Formal")
                 {
-                    dump_all_modules_csv(cheminIt, true, false)
-                    dump_all_modules_csv(cheminIt, false, false)
+                        dump_all_modules_csv(cheminIt, true, false)
                 }
-                if ((typeIt == "Folder" || typeIt == "Project") && prof < PROFONDEUR_MAX)
+                if ((typeIt == "Folder" || typeIt == "Project") &&
+                    prof < profondeurMax)
                 {
                         noError()
                         Folder sous = folder(cheminIt)
@@ -53,24 +43,57 @@ void parcourir(Folder dossier, int prof)
                         }
                         else if (!null sous)
                         {
-                                parcourir(sous, prof + 1)
+                                parcourir_modules(sous, prof + 1, sortie,
+                                                  compteurs, profondeurMax)
                         }
                 }
         }
 }
 
-noError()
-Folder racine = folder(ROOT)
-string erreurRacine = lastError()
-if (length erreurRacine > 0 || null racine)
+void dump_next_spec_module_from_doors_folder(string module_path)
 {
-        print "Chemin introuvable : " ROOT " " erreurRacine "\n"
-        close sortie
-        halt
-}
-parcourir(racine, 0)
-close sortie
-print "Arborescence : " nbElements " element(s) sous " ROOT "\n"
 
+        //string root_folder_path = "/Projects/TS RA MT/Realization Projects FR/1601_Paris_NExTEO/01_SRS"
+        string root_folder_path = module_path
+
+        string FICHIER = "output\\All modules in 1601_Paris_NExTEO " current_timestamp_to_string_for_file_suffix() ".tsv"
+        int PROFONDEUR_MAX = 14
+
+        Stream sortie = write FICHIER
+        if (null sortie)
+        {
+                print "Impossible d'ecrire : " FICHIER "\n"
+                halt
+        }
+        sortie << "Type\tChemin\tNom\n"
+
+        Skip compteurs = create
+        put(compteurs, 0, 0)
+
+        noError()
+        Folder racine = folder(root_folder_path)
+        string erreurRacine = lastError()
+        if (length erreurRacine > 0 || null racine)
+        {
+                print "Chemin introuvable : " root_folder_path " " erreurRacine "\n"
+                close sortie
+                halt
+        }
+        parcourir_modules(racine, 0, sortie, compteurs, PROFONDEUR_MAX)
+        int nbElements = 0
+        find(compteurs, 0, nbElements)
+        delete compteurs
+        close sortie
+        print "Arborescence : " nbElements " element(s) sous " root_folder_path "\n"
+
+}
+
+
+
+dump_next_spec_module_from_doors_folder("/1601_Paris_NExTEO/02_SDS")
+dump_next_spec_module_from_doors_folder("/1601_Paris_NExTEO/03_SSRS")
+dump_next_spec_module_from_doors_folder("/1601_Paris_NExTEO/04_SSDS")
+dump_next_spec_module_from_doors_folder("/1601_Paris_NExTEO/01_SRS")
 
 ack "Export de tous les modules NEXT termine."
+
