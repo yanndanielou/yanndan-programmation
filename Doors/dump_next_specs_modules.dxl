@@ -29,7 +29,7 @@ void parcourir_modules(Folder dossier, int prof, Stream sortie,
 
                 if (typeIt == "Formal")
                 {
-                        dump_all_modules_csv(cheminIt, true, false)
+                        dump_to_json_all_modules_names_given_as_csv(cheminIt, true, false)
                 }
                 if ((typeIt == "Folder" || typeIt == "Project") &&
                     prof < profondeurMax)
@@ -50,13 +50,35 @@ void parcourir_modules(Folder dossier, int prof, Stream sortie,
         }
 }
 
+string text_after_last_slash_3(string text)
+{
+    int lastSlashIndex = -1
+    int characterIndex
+    for (characterIndex = 0; characterIndex < length(text); characterIndex++) {
+        if (text[characterIndex] == '/') {
+            lastSlashIndex = characterIndex
+        }
+    }
+
+    Buffer resultBuffer = create
+    for (characterIndex = lastSlashIndex + 1;
+         characterIndex < length(text);
+         characterIndex++) {
+        resultBuffer += text[characterIndex]
+    }
+    string result = stringOf(resultBuffer)
+    delete resultBuffer
+    return result
+}
+
 void dump_next_spec_module_from_doors_folder(string module_path)
 {
 
         //string root_folder_path = "/Projects/TS RA MT/Realization Projects FR/1601_Paris_NExTEO/01_SRS"
         string root_folder_path = module_path
+        string root_folder_name = text_after_last_slash_3(root_folder_path)
 
-        string FICHIER = "output\\All modules in 1601_Paris_NExTEO " current_timestamp_to_string_for_file_suffix() ".tsv"
+        string FICHIER = "output\\All modules in " root_folder_name " " current_timestamp_to_string_for_file_suffix() ".tsv"
         int PROFONDEUR_MAX = 14
 
         Stream sortie = write FICHIER
