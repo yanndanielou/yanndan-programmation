@@ -3,7 +3,6 @@
 pragma runLim, 0
 #include "current_timestamp.dxl"
 #include "reports_manager.dxl"
-#include "next_beg_modules.dxl"
 
 
 bool target_identifier_is_in_csv(string targetIdentifier, string targetIdentifierToRemoveCsv)
@@ -78,11 +77,11 @@ bool must_remove_link(string targetIdentifier, string targetObjectIdentifier, st
 
 void remove_links_from_modules_with_criterias(string moduleNames[], int moduleCount, string targetIdentifierToRemoveCsv, string targetObjectIdentifierToRemoveCsv, bool no_operation)
 {
-        string full_report_with_debug_path = "output\\report_" current_timestamp_to_string_for_file_suffix() ".log"
-        string changes_report_path = "output\\report_" current_timestamp_to_string_for_file_suffix() ".log"
+        string full_report_with_debug_path = "output\\report_with_debug_" current_timestamp_to_string_for_file_suffix() ".log"
+        string changes_report_path = "output\\report_changes_" current_timestamp_to_string_for_file_suffix() ".log"
 
         Stream full_report_with_debug = write full_report_with_debug_path
-        Stream all_changes_report = write full_report_with_debug_path
+        Stream all_changes_report = write changes_report_path
 
         if (null full_report_with_debug)
         {
@@ -204,16 +203,16 @@ void remove_links_from_modules_with_criterias(string moduleNames[], int moduleCo
                 totalDeletedCount += deletedCount
 
                 if (deletedCount > 0) {
-                        if(no_operation == false)
-                        {
-                          flushDeletions()
-                          save sourceModule
-                        }
-                        else
+                        if(no_operation)
                         {
                                 print "No operation"
                                 full_report_with_debug << "No operation \n"
                                 all_changes_report << "No operation \n"
+                        }
+                        else
+                        {
+                                //flushDeletions()
+                                //save sourceModule
                         }
                 }
                 close sourceModule
