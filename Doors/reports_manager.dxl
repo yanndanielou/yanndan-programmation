@@ -1,0 +1,57 @@
+
+
+void finalize_report_with_conclusions_and_close(Stream full_report_with_debug, Stream all_changes_report, int totalObjectCount, int totalFoundLinkCount, int totalExaminedCount, int totalUnresolvedLinkCount, int totalDeletedCount)
+{
+
+    full_report_with_debug << "\nResume global\n"
+    full_report_with_debug << "Objets parcourus : " totalObjectCount "\n"
+    full_report_with_debug << "Liens sortants trouves : " totalFoundLinkCount "\n"
+    full_report_with_debug << "Liens sortants examines : " totalExaminedCount "\n"
+    full_report_with_debug << "Liens dont la cible n'a pas pu etre resolue : " totalUnresolvedLinkCount "\n"
+    full_report_with_debug << "Liens supprimes : " totalDeletedCount "\n"
+
+
+    all_changes_report << "\nResume global\n"
+    all_changes_report << "Objets parcourus : " totalObjectCount "\n"
+    all_changes_report << "Liens sortants trouves : " totalFoundLinkCount "\n"
+    all_changes_report << "Liens sortants examines : " totalExaminedCount "\n"
+    all_changes_report << "Liens dont la cible n'a pas pu etre resolue : " totalUnresolvedLinkCount "\n"
+    all_changes_report << "Liens supprimes : " totalDeletedCount "\n"
+
+    close full_report_with_debug
+    close all_changes_report
+
+    print "\nResume global\n"
+    print "Objets parcourus : " totalObjectCount "\n"
+    print "Liens sortants trouves : " totalFoundLinkCount "\n"
+    print "Liens sortants examines : " totalExaminedCount "\n"
+    print "Liens supprimes : " totalDeletedCount "\n"
+    ack "Traitement termine. " totalDeletedCount " lien(s) supprime(s)."
+
+
+}
+
+
+void append_report_with_modules_conclusion(Stream full_report_with_debug, Stream  all_changes_report, Module sourceModule, int objectCount, int foundLinkCount, int examinedCount, int unresolvedLinkCount, int deletedCount)
+{
+    full_report_with_debug << "  Resume du module" fullName(sourceModule) " \n"
+    full_report_with_debug << "  Objets parcourus : " objectCount "\n"
+    full_report_with_debug << "  Liens sortants trouves : " foundLinkCount "\n"
+    full_report_with_debug << "  Liens sortants examines : " examinedCount "\n"
+    full_report_with_debug << "  Liens dont la cible n'a pas pu etre resolue : " unresolvedLinkCount "\n"
+    full_report_with_debug << "  Liens supprimes : " deletedCount "\n\n"
+
+    all_changes_report << "  Resume du module" fullName(sourceModule) " \n"
+    all_changes_report << "  Objets parcourus : " objectCount "\n"
+    all_changes_report << "  Liens sortants trouves : " foundLinkCount "\n"
+    all_changes_report << "  Liens sortants examines : " examinedCount "\n"
+    all_changes_report << "  Liens dont la cible n'a pas pu etre resolue : " unresolvedLinkCount "\n"
+    all_changes_report << "  Liens supprimes : " deletedCount "\n\n"
+
+
+    print "\nModule : " moduleNames[moduleIndex] "\n"
+    print "Objets parcourus : " objectCount "\n"
+    print "Liens sortants trouves : " foundLinkCount "\n"
+    print "Liens sortants examines : " examinedCount "\n"
+    print "Liens supprimes : " deletedCount "\n"
+}
