@@ -62,25 +62,12 @@ string text_after_last_slash(string text)
     delete resultBuffer
     return result
 }
-
-void dump_all_modules_csv(string modules_names_csv, bool include_timetsamp_suffix, bool display_popup)
-{      
-    Skip moduleNamesSkip = split_csv(modules_names_csv)
-    int moduleCount = csv_item_count(modules_names_csv)
-    // ack "moduleCount " (moduleCount "")
-        
-    int moduleIndex
-    for (moduleIndex = 0; moduleIndex < moduleCount; moduleIndex++) 
-    {
-        string module_path
-
-
-        if (find(moduleNamesSkip, moduleIndex, module_path))
-        {
-            string module_path_last_part = text_after_last_slash(module_path)
-
-            // print module_name "\n"
+void dump_module_in_json_path(string module_path, bool include_timetsamp_suffix, bool display_popup)
+{
+        // print module_name "\n"
             // ack "Module " module_name
+
+            string module_path_last_part = text_after_last_slash(module_path)
 
             string outputPath = ""
             if(include_timetsamp_suffix)
@@ -101,7 +88,7 @@ void dump_all_modules_csv(string modules_names_csv, bool include_timetsamp_suffi
                 output << "Impossible d'ouvrir le module : " module_path "\n"
 
                 close output
-                continue
+                return
             }
 
             if (null output) {
@@ -111,7 +98,7 @@ void dump_all_modules_csv(string modules_names_csv, bool include_timetsamp_suffi
                 output << "Impossible d'ouvrir le fichier : " outputPath "\n"
                 close m
                 close output
-                continue
+                return
             }
 
             output << "{\n"
@@ -257,8 +244,28 @@ void dump_all_modules_csv(string modules_names_csv, bool include_timetsamp_suffi
 
             close output
             //ack "Export termine : " outputPath
-                close m
-            
+            close m
+       
+    if(display_popup)
+    {
+        ack "Export de tous les modules termine."
+    }           
+}
+
+void dump_to_json_all_modules_names_given_as_csv(string modules_names_csv, bool include_timetsamp_suffix, bool display_popup)
+{      
+    Skip moduleNamesSkip = split_csv(modules_names_csv)
+    int moduleCount = csv_item_count(modules_names_csv)
+    // ack "moduleCount " (moduleCount "")
+        
+    int moduleIndex
+    for (moduleIndex = 0; moduleIndex < moduleCount; moduleIndex++) 
+    {
+        string module_path
+
+        if (find(moduleNamesSkip, moduleIndex, module_path))
+        {
+            dump_module_in_json_path(module_path, include_timetsamp_suffix, false)
         }
     }
 
