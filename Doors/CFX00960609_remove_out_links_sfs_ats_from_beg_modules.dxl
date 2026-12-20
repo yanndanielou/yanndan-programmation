@@ -5,6 +5,7 @@ pragma runLim, 0
 #include "reports_manager.dxl"
 #include "next_beg_modules.dxl"
 
+print dateAndTime(today())
 
 string full_report_with_debug_path = "\\\\Client\\C$\\D\\Github\\yanndanielou-programmation\\Doors\\output\\report_" current_timestamp_to_string_for_file_suffix() ".log"
 string changes_report_path = "\\\\Client\\C$\\D\\Github\\yanndanielou-programmation\\Doors\\output\\report_" current_timestamp_to_string_for_file_suffix() ".log"
