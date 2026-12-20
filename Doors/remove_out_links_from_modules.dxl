@@ -6,38 +6,80 @@ pragma runLim, 0
 #include "next_beg_modules.dxl"
 
 
-bool must_remove_link(string targetIdentifier, string targetObjectIdentifier, string targetIdentifierToRemoveList[], int targetIdentifierToRemoveSize, string targetObjectIdentifierToRemoveList[], int targetObjectIdentifierToRemoveSize)
+bool target_identifier_is_in_csv(string targetIdentifier, string targetIdentifierToRemoveCsv)
 {
+        int segmentStart = 0
         int index
 
-        for (index = 0; index < targetIdentifierToRemoveSize; index++) {
-                if (targetIdentifier == targetIdentifierToRemoveList[index]) {
-                        print "targetIdentifier" targetIdentifier " is found"
-                        return true
-                }
-        }
-
-        for (index = 0; index < targetObjectIdentifierToRemoveSize; index++) {
-                if (targetObjectIdentifier == targetObjectIdentifierToRemoveList[index]) {
-                        print "targetObjectIdentifier " targetObjectIdentifier " is found"
-                        return true
+        for (index = 0; index <= length(targetIdentifierToRemoveCsv); index++) {
+                if (index == length(targetIdentifierToRemoveCsv) || targetIdentifierToRemoveCsv[index] == ',') {
+                        int segmentLength = index - segmentStart
+                        if (segmentLength == length(targetIdentifier)) {
+                                bool match = true
+                                int characterIndex
+                                for (characterIndex = 0; characterIndex < segmentLength; characterIndex++) {
+                                        if (targetIdentifierToRemoveCsv[segmentStart + characterIndex] != targetIdentifier[characterIndex]) {
+                                                match = false
+                                                break
+                                        }
+                                }
+                                if (match) {
+                                        return true
+                                }
+                        }
+                        segmentStart = index + 1
                 }
         }
 
         return false
 }
 
-void remove_links_from_modules_with_criterias(string moduleNames[], int moduleCount, string targetIdentifierToRemoveList[], int targetIdentifierToRemoveSize, string targetObjectIdentifierToRemoveList[], int targetObjectIdentifierToRemoveSize)
+bool target_object_identifier_is_in_csv(string targetObjectIdentifier, string targetObjectIdentifierToRemoveCsv)
 {
-        
+        int segmentStart = 0
+        int index
 
+        for (index = 0; index <= length(targetObjectIdentifierToRemoveCsv); index++) {
+                if (index == length(targetObjectIdentifierToRemoveCsv) || targetObjectIdentifierToRemoveCsv[index] == ',') {
+                        int segmentLength = index - segmentStart
+                        if (segmentLength == length(targetObjectIdentifier)) {
+                                bool match = true
+                                int characterIndex
+                                for (characterIndex = 0; characterIndex < segmentLength; characterIndex++) {
+                                        if (targetObjectIdentifierToRemoveCsv[segmentStart + characterIndex] != targetObjectIdentifier[characterIndex]) {
+                                                match = false
+                                                break
+                                        }
+                                }
+                                if (match) {
+                                        return true
+                                }
+                        }
+                        segmentStart = index + 1
+                }
+        }
+
+        return false
+}
+
+bool must_remove_link(string targetIdentifier, string targetObjectIdentifier, string targetIdentifierToRemoveCsv, string targetObjectIdentifierToRemoveCsv)
+{
+        if (target_identifier_is_in_csv(targetIdentifier, targetIdentifierToRemoveCsv)) {
+                print "targetIdentifier " targetIdentifier " is found\n"
+                return true
+        }
+        if (target_object_identifier_is_in_csv(targetObjectIdentifier, targetObjectIdentifierToRemoveCsv)) {
+                print "targetObjectIdentifier " targetObjectIdentifier " is found\n"
+                return true
+        }
+
+        return false
+}
+
+void remove_links_from_modules_with_criterias(string moduleNames[], int moduleCount, string targetIdentifierToRemoveCsv, string targetObjectIdentifierToRemoveCsv, bool no_operation)
+{
         string full_report_with_debug_path = "output\\report_" current_timestamp_to_string_for_file_suffix() ".log"
         string changes_report_path = "output\\report_" current_timestamp_to_string_for_file_suffix() ".log"
-
-        bool cible(string targetIdentifier)
-        {
-                return targetIdentifier == "NExTEO_ATS_SFS"
-        }
 
         Stream full_report_with_debug = write full_report_with_debug_path
         Stream all_changes_report = write full_report_with_debug_path
@@ -139,7 +181,7 @@ void remove_links_from_modules_with_criterias(string moduleNames[], int moduleCo
                                 full_report_with_debug << ", cibleAbs=" targetAbs ", targetIdentifier=" targetIdentifier
                                 full_report_with_debug << ", targetObjectIdentifier=" targetObjectIdentifier "\n"
 
-                                if (must_remove_link(targetIdentifier, targetObjectIdentifier,  targetIdentifierToRemoveList, targetIdentifierToRemoveSize, targetObjectIdentifierToRemoveList,  targetObjectIdentifierToRemoveSize))
+                                if (must_remove_link(targetIdentifier, targetObjectIdentifier, targetIdentifierToRemoveCsv, targetObjectIdentifierToRemoveCsv))
                                 {
                                         full_report_with_debug << "    Suppression (targetIdentifier=" targetIdentifier ", targetObjectIdentifier=" targetObjectIdentifier " ) : objet " objNumber " (" objIdentifier ")\n"
                                         all_changes_report << "    Suppression (targetIdentifier=" targetIdentifier ", targetObjectIdentifier=" targetObjectIdentifier " ) : objet " objNumber " (" objIdentifier ")\n"
@@ -162,8 +204,17 @@ void remove_links_from_modules_with_criterias(string moduleNames[], int moduleCo
                 totalDeletedCount += deletedCount
 
                 if (deletedCount > 0) {
-                        //flushDeletions()
-                        //save sourceModule
+                        if(no_operation == false)
+                        {
+                          flushDeletions()
+                          save sourceModule
+                        }
+                        else
+                        {
+                                print "No operation"
+                                full_report_with_debug << "No operation \n"
+                                all_changes_report << "No operation \n"
+                        }
                 }
                 close sourceModule
 
