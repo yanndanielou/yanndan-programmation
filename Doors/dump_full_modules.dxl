@@ -8,18 +8,6 @@ pragma runLim, 0
 // Exemple: "/Projet/Module 1"
 
 
-string moduleNames[9]
-moduleNames[0] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_EDB_US-CMC_TestSpec"
-moduleNames[1] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_SOL_SpecTest"
-moduleNames[2] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_ATC_BORD-MR_TestSpec"
-moduleNames[3] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_TestSpec"
-moduleNames[4] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_ESSAIS-DE-BASE-CMC_CPA_TestSpec"
-moduleNames[5] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_AUTRES_ESSAIS_CMC_TestSpec"
-moduleNames[6] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_AUTRES_ESSAIS_CPA_TestSpec"
-moduleNames[7] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_E-S_DOMAINES_CMC_CPA_TestSpec"
-moduleNames[8] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_ARCHIVAGE_PERF_TestSpec"
-int moduleCount = 9
-
 string jsonEscape(string value)
 {
     Buffer result = create
@@ -54,141 +42,146 @@ string moduleVersionName(ModuleVersion mv)
     return fullName(module(mv))
 }
 
-int moduleIndex
-for (moduleIndex = 0; moduleIndex < moduleCount; moduleIndex++) {
-    Module m = read(moduleNames[moduleIndex], false, true)
-    if (null m) {
-        ack "Impossible d'ouvrir le module : " moduleNames[moduleIndex]
-        continue
-    }
+void dump_all_modules(string moduleNames[], int moduleCount)
+{        
 
-   
+    int moduleIndex
+    for (moduleIndex = 0; moduleIndex < moduleCount; moduleIndex++) {
+        Module m = read(moduleNames[moduleIndex], false, true)
+        if (null m) {
+            ack "Impossible d'ouvrir le module : " moduleNames[moduleIndex]
+            continue
+        }
+
     
-    string outputPath = "output\\" name(m) "_" current_timestamp_to_string_for_file_suffix() ".json"
+        
+        string outputPath = "output\\" name(m) "_" current_timestamp_to_string_for_file_suffix() ".json"
 
-    Stream output = write outputPath
-    if (null output) {
-        ack "Impossible d'ouvrir le fichier : " outputPath
+        Stream output = write outputPath
+        if (null output) {
+            ack "Impossible d'ouvrir le fichier : " outputPath
+            close m
+            continue
+        }
+
+        output << "{\n"
+        output << "  \"module\": \"" << jsonEscape(name(m)) << "\",\n"
+        output << "  \"fullName\": \"" << jsonEscape(fullName(m)) << "\",\n"
+        output << "  \"objects\": [\n"
+
+    bool firstObject = true
+    Object o
+    AttrDef ad
+    Link l
+
+    for o in m do {
+        if (isDeleted o) continue
+
+        if (!firstObject) output << ",\n"
+        firstObject = false
+
+        output << "    {\n"
+        output << "      \"identifier\": \"" << jsonEscape(identifier(o)) << "\",\n"
+        output << "      \"absoluteNumber\": " << ((o."Absolute Number") "") << ",\n"
+        output << "      \"level\": " << ((level o) "") << ",\n"
+        output << "      \"attributes\": {\n"
+
+        bool firstAttribute = true
+        for ad in m do {
+            if (ad.object) {
+                string attributeName = ad.name
+                string attributeValue = o.(attributeName)
+                if (null attributeValue) attributeValue = ""
+
+                if (!firstAttribute) output << ",\n"
+                firstAttribute = false
+
+                output << "        \"" << jsonEscape(attributeName) << "\": \""
+                output << jsonEscape(attributeValue) << "\""
+            }
+        }
+
+        output << "\n      },\n"
+        output << "      \"links\": [\n"
+
+        bool firstLink = true
+
+        // Liens sortants.
+        for l in all(o -> "*") do {
+            if (!firstLink) output << ",\n"
+            firstLink = false
+
+            ModuleVersion sourceMv = sourceVersion l
+            ModuleVersion targetMv = targetVersion l
+            Object targetObject = target(l)
+
+            string linkModuleName = ""
+            Module linkModule = module(l)
+            if (!null linkModule) linkModuleName = fullName(linkModule)
+
+            output << "        {\n"
+            output << "          \"direction\": \"outgoing\",\n"
+            output << "          \"linkModule\": \"" << jsonEscape(linkModuleName) << "\",\n"
+            output << "          \"sourceModule\": \"" << jsonEscape(moduleVersionName(sourceMv)) << "\",\n"
+            output << "          \"sourceAbsoluteNumber\": " << ((sourceAbsNo l) "") << ",\n"
+            output << "          \"targetModule\": \"" << jsonEscape(moduleVersionName(targetMv)) << "\",\n"
+            output << "          \"targetAbsoluteNumber\": " << ((targetAbsNo l) "") << ",\n"
+            output << "          \"targetIdentifier\": "
+            if (null targetObject) {
+                output << "null\n"
+            } else {
+                output << "\"" << jsonEscape(identifier(targetObject)) << "\"\n"
+            }
+            output << "        }"
+
+            delete sourceMv
+            delete targetMv
+        }
+
+        // Liens entrants.
+        for l in all(o <- "*") do {
+            if (!firstLink) output << ",\n"
+            firstLink = false
+
+            ModuleVersion sourceMv = sourceVersion l
+            ModuleVersion targetMv = targetVersion l
+            Object sourceObject = source(l)
+
+            string linkModuleName = ""
+            Module linkModule = module(l)
+            if (!null linkModule) linkModuleName = fullName(linkModule)
+
+            output << "        {\n"
+            output << "          \"direction\": \"incoming\",\n"
+            output << "          \"linkModule\": \"" << jsonEscape(linkModuleName) << "\",\n"
+            output << "          \"sourceModule\": \"" << jsonEscape(moduleVersionName(sourceMv)) << "\",\n"
+            output << "          \"sourceAbsoluteNumber\": " << ((sourceAbsNo l) "") << ",\n"
+            output << "          \"targetModule\": \"" << jsonEscape(moduleVersionName(targetMv)) << "\",\n"
+            output << "          \"targetAbsoluteNumber\": " << ((targetAbsNo l) "") << ",\n"
+            output << "          \"sourceIdentifier\": "
+            if (null sourceObject) {
+                output << "null\n"
+            } else {
+                output << "\"" << jsonEscape(identifier(sourceObject)) << "\"\n"
+            }
+            output << "        }"
+
+            delete sourceMv
+            delete targetMv
+        }
+
+        output << "\n      ]\n"
+        output << "    }"
+    }
+
+    output << "\n  ]\n"
+    output << "}\n"
+
+    close output
+    //ack "Export termine : " outputPath
         close m
-        continue
     }
 
-    output << "{\n"
-    output << "  \"module\": \"" << jsonEscape(name(m)) << "\",\n"
-    output << "  \"fullName\": \"" << jsonEscape(fullName(m)) << "\",\n"
-    output << "  \"objects\": [\n"
+    ack "Export de tous les modules termine."
 
-bool firstObject = true
-Object o
-AttrDef ad
-Link l
-
-for o in m do {
-    if (isDeleted o) continue
-
-    if (!firstObject) output << ",\n"
-    firstObject = false
-
-    output << "    {\n"
-    output << "      \"identifier\": \"" << jsonEscape(identifier(o)) << "\",\n"
-    output << "      \"absoluteNumber\": " << ((o."Absolute Number") "") << ",\n"
-    output << "      \"level\": " << ((level o) "") << ",\n"
-    output << "      \"attributes\": {\n"
-
-    bool firstAttribute = true
-    for ad in m do {
-        if (ad.object) {
-            string attributeName = ad.name
-            string attributeValue = o.(attributeName)
-            if (null attributeValue) attributeValue = ""
-
-            if (!firstAttribute) output << ",\n"
-            firstAttribute = false
-
-            output << "        \"" << jsonEscape(attributeName) << "\": \""
-            output << jsonEscape(attributeValue) << "\""
-        }
-    }
-
-    output << "\n      },\n"
-    output << "      \"links\": [\n"
-
-    bool firstLink = true
-
-    // Liens sortants.
-    for l in all(o -> "*") do {
-        if (!firstLink) output << ",\n"
-        firstLink = false
-
-        ModuleVersion sourceMv = sourceVersion l
-        ModuleVersion targetMv = targetVersion l
-        Object targetObject = target(l)
-
-        string linkModuleName = ""
-        Module linkModule = module(l)
-        if (!null linkModule) linkModuleName = fullName(linkModule)
-
-        output << "        {\n"
-        output << "          \"direction\": \"outgoing\",\n"
-        output << "          \"linkModule\": \"" << jsonEscape(linkModuleName) << "\",\n"
-        output << "          \"sourceModule\": \"" << jsonEscape(moduleVersionName(sourceMv)) << "\",\n"
-        output << "          \"sourceAbsoluteNumber\": " << ((sourceAbsNo l) "") << ",\n"
-        output << "          \"targetModule\": \"" << jsonEscape(moduleVersionName(targetMv)) << "\",\n"
-        output << "          \"targetAbsoluteNumber\": " << ((targetAbsNo l) "") << ",\n"
-        output << "          \"targetIdentifier\": "
-        if (null targetObject) {
-            output << "null\n"
-        } else {
-            output << "\"" << jsonEscape(identifier(targetObject)) << "\"\n"
-        }
-        output << "        }"
-
-        delete sourceMv
-        delete targetMv
-    }
-
-    // Liens entrants.
-    for l in all(o <- "*") do {
-        if (!firstLink) output << ",\n"
-        firstLink = false
-
-        ModuleVersion sourceMv = sourceVersion l
-        ModuleVersion targetMv = targetVersion l
-        Object sourceObject = source(l)
-
-        string linkModuleName = ""
-        Module linkModule = module(l)
-        if (!null linkModule) linkModuleName = fullName(linkModule)
-
-        output << "        {\n"
-        output << "          \"direction\": \"incoming\",\n"
-        output << "          \"linkModule\": \"" << jsonEscape(linkModuleName) << "\",\n"
-        output << "          \"sourceModule\": \"" << jsonEscape(moduleVersionName(sourceMv)) << "\",\n"
-        output << "          \"sourceAbsoluteNumber\": " << ((sourceAbsNo l) "") << ",\n"
-        output << "          \"targetModule\": \"" << jsonEscape(moduleVersionName(targetMv)) << "\",\n"
-        output << "          \"targetAbsoluteNumber\": " << ((targetAbsNo l) "") << ",\n"
-        output << "          \"sourceIdentifier\": "
-        if (null sourceObject) {
-            output << "null\n"
-        } else {
-            output << "\"" << jsonEscape(identifier(sourceObject)) << "\"\n"
-        }
-        output << "        }"
-
-        delete sourceMv
-        delete targetMv
-    }
-
-    output << "\n      ]\n"
-    output << "    }"
 }
-
-output << "\n  ]\n"
-output << "}\n"
-
-close output
-//ack "Export termine : " outputPath
-    close m
-}
-
-ack "Export de tous les modules termine."
