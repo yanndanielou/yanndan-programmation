@@ -358,3 +358,26 @@ void dump_to_json_all_modules_names_given_as_csv(string modules_names_csv, bool 
     }
 
 }
+
+void dump_to_tsv_all_modules_names_given_as_csv(string modules_names_csv, bool include_timetsamp_suffix, bool display_popup)
+{      
+    Skip moduleNamesSkip = split_csv(modules_names_csv)
+    int moduleCount = csv_item_count(modules_names_csv)
+        
+    int moduleIndex
+    for (moduleIndex = 0; moduleIndex < moduleCount; moduleIndex++) 
+    {
+        string module_path
+
+        if (find(moduleNamesSkip, moduleIndex, module_path))
+        {
+            dump_module_in_tsv_by_path(module_path, include_timetsamp_suffix, false)
+        }
+    }
+
+    if(display_popup)
+    {
+        ack "Export de tous les modules termine."
+    }
+
+}
