@@ -6,5 +6,7 @@ pragma runLim, 0
 #include "dump_full_modules.dxl"
 
 
-dump_all_modules(beg_modules_names, beg_modules_count)
+dump_all_modules(beg_modules_names, beg_modules_count, true, false)
+dump_all_modules(beg_modules_names, beg_modules_count, false, false)
 
+ack "Export de tous les modules BEG termine."
