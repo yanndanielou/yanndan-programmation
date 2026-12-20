@@ -38,7 +38,29 @@ string jsonEscape(string value)
 string moduleVersionName(ModuleVersion mv)
 {
     if (null mv) return ""
+    if (null module(mv)) return ""
     return fullName(module(mv))
+}
+
+string text_after_last_slash(string text)
+{
+    int lastSlashIndex = -1
+    int characterIndex
+    for (characterIndex = 0; characterIndex < length(text); characterIndex++) {
+        if (text[characterIndex] == '/') {
+            lastSlashIndex = characterIndex
+        }
+    }
+
+    Buffer resultBuffer = create
+    for (characterIndex = lastSlashIndex + 1;
+         characterIndex < length(text);
+         characterIndex++) {
+        resultBuffer += text[characterIndex]
+    }
+    string result = stringOf(resultBuffer)
+    delete resultBuffer
+    return result
 }
 
 void dump_all_modules_csv(string modules_names_csv, bool include_timetsamp_suffix, bool display_popup)
@@ -55,23 +77,7 @@ void dump_all_modules_csv(string modules_names_csv, bool include_timetsamp_suffi
 
         if (find(moduleNamesSkip, moduleIndex, module_path))
         {
-            int lastSlashIndex = -1
-            int characterIndex
-            for (characterIndex = 0; characterIndex < length(module_path); characterIndex++) {
-                if (module_path[characterIndex] == '/') {
-                    lastSlashIndex = characterIndex
-                }
-            }
-
-            Buffer modulePathLastPartBuffer = create
-            int modulePathLastPartIndex = lastSlashIndex + 1
-            for (characterIndex = modulePathLastPartIndex;
-                 characterIndex < length(module_path);
-                 characterIndex++) {
-                modulePathLastPartBuffer += module_path[characterIndex]
-            }
-            string module_path_last_part = stringOf(modulePathLastPartBuffer)
-            delete modulePathLastPartBuffer
+            string module_path_last_part = text_after_last_slash(module_path)
 
             // print module_name "\n"
             // ack "Module " module_name
@@ -168,7 +174,21 @@ void dump_all_modules_csv(string modules_names_csv, bool include_timetsamp_suffi
                     output << "          \"linkModule\": \"" << jsonEscape(linkModuleName) << "\",\n"
                     output << "          \"sourceModule\": \"" << jsonEscape(moduleVersionName(sourceMv)) << "\",\n"
                     output << "          \"sourceAbsoluteNumber\": " << ((sourceAbsNo l) "") << ",\n"
-                    output << "          \"targetModule\": \"" << jsonEscape(moduleVersionName(targetMv)) << "\",\n"
+                    if(null targetMv)
+                    {
+                        output << "          \"targetModule\": \"" << "targetMv is Null" << "\",\n"
+                    }
+                    else
+                    {
+                        if(null moduleVersionName(targetMv))
+                        {
+                            output << "          \"targetModule\": \"" << "null moduleVersionName jsonEscape(moduleVersionName(targetMv))" << "\",\n"
+                        }
+                        else
+                        {
+                            output << "          \"targetModule\": \"" << jsonEscape(moduleVersionName(targetMv)) << "\",\n"
+                        }
+                    }
                     output << "          \"targetAbsoluteNumber\": " << ((targetAbsNo l) "") << ",\n"
                     output << "          \"targetIdentifier\": "
                     if (null targetObject) {
@@ -200,7 +220,21 @@ void dump_all_modules_csv(string modules_names_csv, bool include_timetsamp_suffi
                     output << "          \"linkModule\": \"" << jsonEscape(linkModuleName) << "\",\n"
                     output << "          \"sourceModule\": \"" << jsonEscape(moduleVersionName(sourceMv)) << "\",\n"
                     output << "          \"sourceAbsoluteNumber\": " << ((sourceAbsNo l) "") << ",\n"
-                    output << "          \"targetModule\": \"" << jsonEscape(moduleVersionName(targetMv)) << "\",\n"
+                    if(null targetMv)
+                    {
+                        output << "          \"targetModule\": \"" << "targetMv is Null" << "\",\n"
+                    }
+                    else
+                    {
+                        if(null moduleVersionName(targetMv))
+                        {
+                            output << "          \"targetModule\": \"" << "null moduleVersionName jsonEscape(moduleVersionName(targetMv))" << "\",\n"
+                        }
+                        else
+                        {
+                            output << "          \"targetModule\": \"" << jsonEscape(moduleVersionName(targetMv)) << "\",\n"
+                        }
+                    }
                     output << "          \"targetAbsoluteNumber\": " << ((targetAbsNo l) "") << ",\n"
                     output << "          \"sourceIdentifier\": "
                     if (null sourceObject) {
