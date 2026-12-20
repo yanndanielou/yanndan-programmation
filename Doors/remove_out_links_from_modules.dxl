@@ -77,8 +77,12 @@ bool must_remove_link(Stream full_report_with_debug, string targetIdentifier, st
         return false
 }
 
-void remove_links_from_modules_with_criterias(string report_prefix, string moduleNames[], int moduleCount, string targetIdentifierToRemoveCsv, string targetObjectIdentifierToRemoveCsv, bool no_operation)
+void remove_links_from_modules_with_criterias(string report_prefix, string modules_names_csv, string targetIdentifierToRemoveCsv, string targetObjectIdentifierToRemoveCsv, bool no_operation)
 {
+                    
+        Skip moduleNamesSkip = split_csv(modules_names_csv)
+        int moduleCount = csv_item_count(modules_names_csv)
+
         string full_report_with_debug_path = "output\\" report_prefix " report_with_debug_" current_timestamp_to_string_for_file_suffix() ".log"
         string changes_report_path = "output\\" report_prefix " report_changes_" current_timestamp_to_string_for_file_suffix() ".log"
 
@@ -111,114 +115,118 @@ void remove_links_from_modules_with_criterias(string report_prefix, string modul
         int moduleIndex
         for (moduleIndex = 0; moduleIndex < moduleCount; moduleIndex++)
         {
-                print moduleNames[moduleIndex] "\n"
-                // Ouvre le module en mode Edition (a privilegier pour supprimer des liens).
-                Module sourceModule = edit(moduleNames[moduleIndex], true, true)
-                if (null sourceModule)
+                string module_name
+
+                if (find(moduleNamesSkip, moduleIndex, module_name))
                 {
-                        full_report_with_debug << "Impossible d'ouvrir le module : " moduleNames[moduleIndex] "\n"
-                        all_changes_report << "Impossible d'ouvrir le module : " moduleNames[moduleIndex] "\n"
-                        continue
-                }
-
-                full_report_with_debug << "Module source : " fullName(sourceModule) "\n"
-                all_changes_report << "Module source : " fullName(sourceModule) "\n"
-
-                int examinedCount = 0
-                int deletedCount = 0
-                int objectCount = 0
-                int foundLinkCount = 0
-                int unresolvedLinkCount = 0
-
-                for obj in sourceModule do
-                {
-                        if (isDeleted obj) continue
-
-                        objectCount++
-                        string objIdentifier = identifier(obj)
-                        string objNumber = (obj."Absolute Number") ""
-                        full_report_with_debug << "Objet parcouru : " objNumber " (" objIdentifier "), niveau " ((level obj) "") "\n"
-
-                        for link in all(obj -> "*") do
+                        print module_name "\n"
+                        // Ouvre le module en mode Edition (a privilegier pour supprimer des liens).
+                        Module sourceModule = edit(module_name, true, true)
+                        if (null sourceModule)
                         {
-                                examinedCount++
-                                foundLinkCount++
+                                full_report_with_debug << "Impossible d'ouvrir le module : " module_name "\n"
+                                all_changes_report << "Impossible d'ouvrir le module : " module_name "\n"
+                                continue
+                        }
 
-                                string linkModuleName = ""
-                                Module linkModule = module(link)
-                                if (!null linkModule) linkModuleName = fullName(linkModule)
+                        full_report_with_debug << "Module source : " fullName(sourceModule) "\n"
+                        all_changes_report << "Module source : " fullName(sourceModule) "\n"
 
-                                string sourceAbs = (sourceAbsNo link) ""
-                                string targetAbs = ""
+                        int examinedCount = 0
+                        int deletedCount = 0
+                        int objectCount = 0
+                        int foundLinkCount = 0
+                        int unresolvedLinkCount = 0
 
-                                Object targetObject = target(link)
-                                if (null targetObject)
+                        for obj in sourceModule do
+                        {
+                                if (isDeleted obj) continue
+
+                                objectCount++
+                                string objIdentifier = identifier(obj)
+                                string objNumber = (obj."Absolute Number") ""
+                                full_report_with_debug << "Objet parcouru : " objNumber " (" objIdentifier "), niveau " ((level obj) "") "\n"
+
+                                for link in all(obj -> "*") do
                                 {
-                                        unresolvedLinkCount++
+                                        examinedCount++
+                                        foundLinkCount++
+
+                                        string linkModuleName = ""
+                                        Module linkModule = module(link)
+                                        if (!null linkModule) linkModuleName = fullName(linkModule)
+
+                                        string sourceAbs = (sourceAbsNo link) ""
+                                        string targetAbs = ""
+
+                                        Object targetObject = target(link)
+                                        if (null targetObject)
+                                        {
+                                                unresolvedLinkCount++
+                                                full_report_with_debug << "  Lien trouve : module de liens=" linkModuleName
+                                                full_report_with_debug << ", objet source=" objNumber ", sourceAbs=" sourceAbs
+                                                full_report_with_debug << ", cible non resolue, sourceAbsoluteNumber=" sourceAbs "\n"
+                                                continue
+                                        }
+
+                                        Module targetModule = module(targetObject)
+                                        if (null targetModule)
+                                        {
+                                                unresolvedLinkCount++
+                                                full_report_with_debug << "  Lien trouve : module de liens=" linkModuleName
+                                                full_report_with_debug << ", objet source=" objNumber ", sourceAbs=" sourceAbs
+                                                full_report_with_debug << ", module cible non resolu\n"
+                                                continue
+                                        }
+
+                                        // targetIdentifier est le nom du module cible pour appliquer
+                                        // exactement les noms configures ci-dessus.
+                                        string targetIdentifier = name(targetModule)
+                                        string targetObjectIdentifier = identifier(targetObject)
+                                        targetAbs = (targetAbsNo link) ""
                                         full_report_with_debug << "  Lien trouve : module de liens=" linkModuleName
-                                        full_report_with_debug << ", objet source=" objNumber ", sourceAbs=" sourceAbs
-                                        full_report_with_debug << ", cible non resolue, sourceAbsoluteNumber=" sourceAbs "\n"
-                                        continue
+                                        full_report_with_debug << ", objet source=" objNumber " (" objIdentifier ")"
+                                        full_report_with_debug << ", sourceAbs=" sourceAbs ", module cible=" targetIdentifier
+                                        full_report_with_debug << ", cibleAbs=" targetAbs ", targetIdentifier=" targetIdentifier
+                                        full_report_with_debug << ", targetObjectIdentifier=" targetObjectIdentifier "\n"
+
+                                        if (must_remove_link(full_report_with_debug, targetIdentifier, targetObjectIdentifier, targetIdentifierToRemoveCsv, targetObjectIdentifierToRemoveCsv))
+                                        {
+                                                full_report_with_debug << "\tSuppression (targetIdentifier=" targetIdentifier ", targetObjectIdentifier=" targetObjectIdentifier " ) : objet " objNumber " (" objIdentifier ")\n"
+                                                all_changes_report << "\tSuppression\t" targetObjectIdentifier "\tde\t" objIdentifier "\n"
+                                                print "Supprime (targetIdentifier=" targetIdentifier " de " objIdentifier "\n"
+                                                delete link
+                                                deletedCount++
+                                        }
+                                        else
+                                        {
+                                                full_report_with_debug << "    Conserve : targetIdentifier hors liste (" targetIdentifier ")\n"
+                                        }
                                 }
+                        }
+                        append_report_with_modules_conclusion(full_report_with_debug, all_changes_report, sourceModule, objectCount, foundLinkCount, examinedCount, unresolvedLinkCount, deletedCount)
 
-                                Module targetModule = module(targetObject)
-                                if (null targetModule)
+                        totalObjectCount += objectCount
+                        totalFoundLinkCount += foundLinkCount
+                        totalExaminedCount += examinedCount
+                        totalUnresolvedLinkCount += unresolvedLinkCount
+                        totalDeletedCount += deletedCount
+
+                        if (deletedCount > 0) {
+                                if(no_operation)
                                 {
-                                        unresolvedLinkCount++
-                                        full_report_with_debug << "  Lien trouve : module de liens=" linkModuleName
-                                        full_report_with_debug << ", objet source=" objNumber ", sourceAbs=" sourceAbs
-                                        full_report_with_debug << ", module cible non resolu\n"
-                                        continue
-                                }
-
-                                // targetIdentifier est le nom du module cible pour appliquer
-                                // exactement les noms configures ci-dessus.
-                                string targetIdentifier = name(targetModule)
-                                string targetObjectIdentifier = identifier(targetObject)
-                                targetAbs = (targetAbsNo link) ""
-                                full_report_with_debug << "  Lien trouve : module de liens=" linkModuleName
-                                full_report_with_debug << ", objet source=" objNumber " (" objIdentifier ")"
-                                full_report_with_debug << ", sourceAbs=" sourceAbs ", module cible=" targetIdentifier
-                                full_report_with_debug << ", cibleAbs=" targetAbs ", targetIdentifier=" targetIdentifier
-                                full_report_with_debug << ", targetObjectIdentifier=" targetObjectIdentifier "\n"
-
-                                if (must_remove_link(full_report_with_debug, targetIdentifier, targetObjectIdentifier, targetIdentifierToRemoveCsv, targetObjectIdentifierToRemoveCsv))
-                                {
-                                        full_report_with_debug << "\tSuppression (targetIdentifier=" targetIdentifier ", targetObjectIdentifier=" targetObjectIdentifier " ) : objet " objNumber " (" objIdentifier ")\n"
-                                        all_changes_report << "\tSuppression\t" targetObjectIdentifier "\tde\t" objIdentifier "\n"
-                                        print "Supprime (targetIdentifier=" targetIdentifier " de " objIdentifier "\n"
-                                        delete link
-                                        deletedCount++
+                                        print "No operation"
+                                        full_report_with_debug << "No operation \n"
+                                        all_changes_report << "No operation \n"
                                 }
                                 else
                                 {
-                                        full_report_with_debug << "    Conserve : targetIdentifier hors liste (" targetIdentifier ")\n"
+                                        flushDeletions()
+                                        save sourceModule
                                 }
                         }
+                        close sourceModule
                 }
-                append_report_with_modules_conclusion(full_report_with_debug, all_changes_report, sourceModule, objectCount, foundLinkCount, examinedCount, unresolvedLinkCount, deletedCount)
-
-                totalObjectCount += objectCount
-                totalFoundLinkCount += foundLinkCount
-                totalExaminedCount += examinedCount
-                totalUnresolvedLinkCount += unresolvedLinkCount
-                totalDeletedCount += deletedCount
-
-                if (deletedCount > 0) {
-                        if(no_operation)
-                        {
-                                print "No operation"
-                                full_report_with_debug << "No operation \n"
-                                all_changes_report << "No operation \n"
-                        }
-                        else
-                        {
-                                flushDeletions()
-                                save sourceModule
-                        }
-                }
-                close sourceModule
-
         }
 
 
