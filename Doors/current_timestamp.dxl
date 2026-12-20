@@ -1,0 +1,35 @@
+
+string current_timestamp_to_string_for_file_suffix()
+{
+     Date todayDateAndTime = dateAndTime(today())
+    Locale loc = userLocale
+    string todayDateAndTimeStr = stringOf(todayDateAndTime , loc, "dddd, d MMMM yyyy")
+    print "todayDateAndTimeStr  " todayDateAndTimeStr  "\n"
+
+    Buffer dateSuffixBuffer = create
+    int dateSuffixStart = length(todayDateAndTimeStr) - 8
+    int dateSuffixIndex
+    for (dateSuffixIndex = dateSuffixStart; dateSuffixIndex < length(todayDateAndTimeStr); dateSuffixIndex++) {
+        char dateSuffixChar = todayDateAndTimeStr[dateSuffixIndex]
+        if (dateSuffixChar == ':') {
+            dateSuffixBuffer += "-"
+        } else {
+            dateSuffixBuffer += dateSuffixChar
+        }
+    }
+    string outputTimeSuffix = stringOf(dateSuffixBuffer)
+    delete dateSuffixBuffer
+
+    Date todayDateOnly = today()
+    string outputDateSuffix = (todayDateOnly "")
+
+    return todayDateOnly " " outputTimeSuffix
+
+}
+
+
+string current_day_to_string_for_file_suffix()
+{
+    Date todayDateOnly = today()
+    return todayDateOnly ""
+}
