@@ -39,8 +39,8 @@ void parcourir(Folder dossier, int prof)
                 nbElements++
                 if (typeIt == "Formal")
                 {
-                    dump_all_modules_csv(cheminIt, true, false)
-                    dump_all_modules_csv(cheminIt, false, false)
+                    dump_to_json_all_modules_names_given_as_csv(cheminIt, true, false)
+                    dump_to_json_all_modules_names_given_as_csv(cheminIt, false, false)
                 }
                 if ((typeIt == "Folder" || typeIt == "Project") && prof < PROFONDEUR_MAX)
                 {
