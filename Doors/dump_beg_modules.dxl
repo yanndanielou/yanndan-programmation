@@ -2,7 +2,9 @@
 // Les noms des modules sont configures dans les premieres lignes apres pragma.
 // Le chemin utilise le nom de chaque module et la date courante.
 pragma runLim, 0
+#include "current_timestamp.dxl"
 #include "next_data.dxl"
+#include "csv_utils.dxl"
 #include "dump_full_modules.dxl"
 
 print dateAndTime(today())
