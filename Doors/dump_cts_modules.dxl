@@ -2,11 +2,14 @@
 // Les noms des modules sont configures dans les premieres lignes apres pragma.
 // Le chemin utilise le nom de chaque module et la date courante.
 pragma runLim, 0
+#include "current_timestamp.dxl"
 #include "next_data.dxl"
+#include "csv_utils.dxl"
 #include "dump_full_modules.dxl"
 
 print dateAndTime(today())
 
 dump_all_modules_csv(next_cts_modules_csv, false, false)
+dump_all_modules_csv(next_cts_modules_csv, true, false)
 
 ack "Export de tous les modules CTS termine."
