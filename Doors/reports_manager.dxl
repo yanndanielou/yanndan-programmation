@@ -40,10 +40,6 @@ void append_report_with_modules_conclusion(Stream full_report_with_debug, Stream
     full_report_with_debug << "  Liens supprimes : " deletedCount "\n\n"
 
     all_changes_report << "  Resume du module" fullName(sourceModule) " \n"
-    all_changes_report << "  Objets parcourus : " objectCount "\n"
-    all_changes_report << "  Liens sortants trouves : " foundLinkCount "\n"
-    all_changes_report << "  Liens sortants examines : " examinedCount "\n"
-    all_changes_report << "  Liens dont la cible n'a pas pu etre resolue : " unresolvedLinkCount "\n"
     all_changes_report << "  Liens supprimes : " deletedCount "\n\n"
 
 
