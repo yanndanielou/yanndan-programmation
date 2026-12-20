@@ -9,3 +9,5 @@ beg_modules_names_table[6] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_A
 beg_modules_names_table[7] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_E-S_DOMAINES_CMC_CPA_TestSpec"
 beg_modules_names_table[8] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_ARCHIVAGE_PERF_TestSpec"
 int beg_modules_names_table_size = 9
+
+

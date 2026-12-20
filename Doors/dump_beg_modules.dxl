@@ -2,12 +2,14 @@
 // Les noms des modules sont configures dans les premieres lignes apres pragma.
 // Le chemin utilise le nom de chaque module et la date courante.
 pragma runLim, 0
-#include "next_beg_modules.dxl"
+#include "next_data.dxl"
 #include "dump_full_modules.dxl"
 
 print dateAndTime(today())
 
-dump_all_modules(beg_modules_names_table, beg_modules_names_table_size, true, false)
-dump_all_modules(beg_modules_names_table, beg_modules_names_table_size, false, false)
+print_csv_items(beg_modules_names_csv)
+
+dump_all_modules_csv(beg_modules_names_csv, true, false)
+//dump_all_modules_csv(beg_modules_names_csv, false, false)
 
 ack "Export de tous les modules BEG termine."
