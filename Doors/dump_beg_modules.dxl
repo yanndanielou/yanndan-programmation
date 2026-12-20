@@ -7,9 +7,7 @@ pragma runLim, 0
 
 print dateAndTime(today())
 
-print_csv_items(beg_modules_names_csv)
-
 dump_all_modules_csv(beg_modules_names_csv, true, false)
-//dump_all_modules_csv(beg_modules_names_csv, false, false)
+dump_all_modules_csv(beg_modules_names_csv, false, false)
 
 ack "Export de tous les modules BEG termine."

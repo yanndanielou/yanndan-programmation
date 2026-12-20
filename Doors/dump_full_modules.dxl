@@ -47,7 +47,7 @@ void dump_all_modules_csv(string modules_names_csv, bool include_timetsamp_suffi
 {      
     Skip moduleNamesSkip = split_csv(modules_names_csv)
     int moduleCount = csv_item_count(modules_names_csv)
-    ack "moduleCount " (moduleCount "")
+    // ack "moduleCount " (moduleCount "")
         
     int moduleIndex
     for (moduleIndex = 0; moduleIndex < moduleCount; moduleIndex++) 
