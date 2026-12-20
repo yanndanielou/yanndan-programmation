@@ -1,6 +1,7 @@
 // Supprime les liens sortants des modules specifies vers les modules cibles.
 // Le rapport est egalement cree sur le partage Client.
 pragma runLim, 0
+#include "current_timestamp.dxl"
 
 string moduleNames[9]
 moduleNames[0] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_EDB_US-CMC_TestSpec"
@@ -14,24 +15,30 @@ moduleNames[7] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_E-S_DOMAINES_
 moduleNames[8] = "/1601_Paris_NExTEO/49A_SYSTEST/CTS/NExTEO_PEI-BE_ARCHIVAGE_PERF_TestSpec"
 int moduleCount = 9
 
-Date exportDate = today()
-string exportDateText = (exportDate "")
 
-string REPORT = "\\\\Client\\C$\\D\\Github\\yanndanielou-programmation\\Doors\\output\\report_" exportDateText ".log"
+string full_report_with_debug_path = "\\\\Client\\C$\\D\\Github\\yanndanielou-programmation\\Doors\\output\\report_" current_timestamp_to_string_for_file_suffix() ".log"
+string changes_report_path = "\\\\Client\\C$\\D\\Github\\yanndanielou-programmation\\Doors\\output\\report_" current_timestamp_to_string_for_file_suffix() ".log"
 
 bool cible(string targetIdentifier)
 {
         return targetIdentifier == "NExTEO_ATS_SFS"}
 
-Stream report = write REPORT
-if (null report)
+Stream full_report_with_debug = write full_report_with_debug_path
+Stream all_changes_report = write full_report_with_debug_path
+
+if (null full_report_with_debug)
 {
-        ack "Impossible d'ecrire le rapport : " REPORT
+        ack "Impossible d'ecrire le rapport : " full_report_with_debug_path
+        halt
+}
+if (null all_changes_report)
+{
+        ack "Impossible d'ecrire le rapport : " changes_report_path
         halt
 }
 
-report << "Rapport de suppression des liens sortants\n"
-report << "Modules cibles (selectionnee via targetIdentifier) : NExTEO_ATS_SFS\n\n"
+full_report_with_debug << "Rapport de suppression des liens sortants\n"
+all_changes_report << "Rapport de suppression des liens sortants\n"
 
 int totalExaminedCount = 0
 int totalDeletedCount = 0
@@ -50,11 +57,13 @@ for (moduleIndex = 0; moduleIndex < moduleCount; moduleIndex++)
         Module sourceModule = edit(moduleNames[moduleIndex], true, true)
         if (null sourceModule)
         {
-                report << "Impossible d'ouvrir le module : " moduleNames[moduleIndex] "\n"
+                full_report_with_debug << "Impossible d'ouvrir le module : " moduleNames[moduleIndex] "\n"
+                all_changes_report << "Impossible d'ouvrir le module : " moduleNames[moduleIndex] "\n"
                 continue
         }
 
-        report << "Module source : " fullName(sourceModule) "\n"
+        full_report_with_debug << "Module source : " fullName(sourceModule) "\n"
+        all_changes_report << "Module source : " fullName(sourceModule) "\n"
 
         int examinedCount = 0
         int deletedCount = 0
@@ -69,7 +78,7 @@ for (moduleIndex = 0; moduleIndex < moduleCount; moduleIndex++)
                 objectCount++
                 string objIdentifier = identifier(obj)
                 string objNumber = (obj."Absolute Number") ""
-                report << "Objet parcouru : " objNumber " (" objIdentifier "), niveau " ((level obj) "") "\n"
+                full_report_with_debug << "Objet parcouru : " objNumber " (" objIdentifier "), niveau " ((level obj) "") "\n"
 
                 for link in all(obj -> "*") do
                 {
@@ -87,9 +96,9 @@ for (moduleIndex = 0; moduleIndex < moduleCount; moduleIndex++)
                         if (null targetObject)
                         {
                                 unresolvedLinkCount++
-                                report << "  Lien trouve : module de liens=" linkModuleName
-                                report << ", objet source=" objNumber ", sourceAbs=" sourceAbs
-                                report << ", cible non resolue, sourceAbsoluteNumber=" sourceAbs "\n"
+                                full_report_with_debug << "  Lien trouve : module de liens=" linkModuleName
+                                full_report_with_debug << ", objet source=" objNumber ", sourceAbs=" sourceAbs
+                                full_report_with_debug << ", cible non resolue, sourceAbsoluteNumber=" sourceAbs "\n"
                                 continue
                         }
 
@@ -97,9 +106,9 @@ for (moduleIndex = 0; moduleIndex < moduleCount; moduleIndex++)
                         if (null targetModule)
                         {
                                 unresolvedLinkCount++
-                                report << "  Lien trouve : module de liens=" linkModuleName
-                                report << ", objet source=" objNumber ", sourceAbs=" sourceAbs
-                                report << ", module cible non resolu\n"
+                                full_report_with_debug << "  Lien trouve : module de liens=" linkModuleName
+                                full_report_with_debug << ", objet source=" objNumber ", sourceAbs=" sourceAbs
+                                full_report_with_debug << ", module cible non resolu\n"
                                 continue
                         }
 
@@ -108,34 +117,40 @@ for (moduleIndex = 0; moduleIndex < moduleCount; moduleIndex++)
                         string targetIdentifier = name(targetModule)
                         string targetObjectIdentifier = identifier(targetObject)
                         targetAbs = (targetAbsNo link) ""
-                        report << "  Lien trouve : module de liens=" linkModuleName
-                        report << ", objet source=" objNumber " (" objIdentifier ")"
-                        report << ", sourceAbs=" sourceAbs ", module cible=" targetIdentifier
-                        report << ", cibleAbs=" targetAbs ", targetIdentifier=" targetIdentifier
-                        report << ", targetObjectIdentifier=" targetObjectIdentifier "\n"
+                        full_report_with_debug << "  Lien trouve : module de liens=" linkModuleName
+                        full_report_with_debug << ", objet source=" objNumber " (" objIdentifier ")"
+                        full_report_with_debug << ", sourceAbs=" sourceAbs ", module cible=" targetIdentifier
+                        full_report_with_debug << ", cibleAbs=" targetAbs ", targetIdentifier=" targetIdentifier
+                        full_report_with_debug << ", targetObjectIdentifier=" targetObjectIdentifier "\n"
 
                         if (cible(targetIdentifier))
                         {
-                                report << "    Suppression (targetIdentifier=" targetIdentifier ", targetObjectIdentifier=" targetObjectIdentifier " ) : objet " objNumber " (" objIdentifier ")\n"
+                                full_report_with_debug << "    Suppression (targetIdentifier=" targetIdentifier ", targetObjectIdentifier=" targetObjectIdentifier " ) : objet " objNumber " (" objIdentifier ")\n"
+                                all_changes_report << "    Suppression (targetIdentifier=" targetIdentifier ", targetObjectIdentifier=" targetObjectIdentifier " ) : objet " objNumber " (" objIdentifier ")\n"
                                 print "Supprime (targetIdentifier=" targetIdentifier ") : objet " objNumber " (" objIdentifier ")\n"
                                 delete link
                                 deletedCount++
-                                
-                                //save(sourceModule)
                         }
                         else
                         {
-                                report << "    Conserve : targetIdentifier hors liste (" targetIdentifier ")\n"
+                                full_report_with_debug << "    Conserve : targetIdentifier hors liste (" targetIdentifier ")\n"
                         }
                 }
         }
 
-        report << "  Resume du module" fullName(sourceModule) " \n"
-        report << "  Objets parcourus : " objectCount "\n"
-        report << "  Liens sortants trouves : " foundLinkCount "\n"
-        report << "  Liens sortants examines : " examinedCount "\n"
-        report << "  Liens dont la cible n'a pas pu etre resolue : " unresolvedLinkCount "\n"
-        report << "  Liens supprimes : " deletedCount "\n\n"
+        full_report_with_debug << "  Resume du module" fullName(sourceModule) " \n"
+        full_report_with_debug << "  Objets parcourus : " objectCount "\n"
+        full_report_with_debug << "  Liens sortants trouves : " foundLinkCount "\n"
+        full_report_with_debug << "  Liens sortants examines : " examinedCount "\n"
+        full_report_with_debug << "  Liens dont la cible n'a pas pu etre resolue : " unresolvedLinkCount "\n"
+        full_report_with_debug << "  Liens supprimes : " deletedCount "\n\n"
+
+        all_changes_report << "  Resume du module" fullName(sourceModule) " \n"
+        all_changes_report << "  Objets parcourus : " objectCount "\n"
+        all_changes_report << "  Liens sortants trouves : " foundLinkCount "\n"
+        all_changes_report << "  Liens sortants examines : " examinedCount "\n"
+        all_changes_report << "  Liens dont la cible n'a pas pu etre resolue : " unresolvedLinkCount "\n"
+        all_changes_report << "  Liens supprimes : " deletedCount "\n\n"
 
         totalObjectCount += objectCount
         totalFoundLinkCount += foundLinkCount
@@ -164,18 +179,28 @@ for (moduleIndex = 0; moduleIndex < moduleCount; moduleIndex++)
 }
 
 
-report << "\nResume global\n"
-report << "Objets parcourus : " totalObjectCount "\n"
-report << "Liens sortants trouves : " totalFoundLinkCount "\n"
-report << "Liens sortants examines : " totalExaminedCount "\n"
-report << "Liens dont la cible n'a pas pu etre resolue : " totalUnresolvedLinkCount "\n"
-report << "Liens supprimes : " totalDeletedCount "\n"
-close report
+full_report_with_debug << "\nResume global\n"
+full_report_with_debug << "Objets parcourus : " totalObjectCount "\n"
+full_report_with_debug << "Liens sortants trouves : " totalFoundLinkCount "\n"
+full_report_with_debug << "Liens sortants examines : " totalExaminedCount "\n"
+full_report_with_debug << "Liens dont la cible n'a pas pu etre resolue : " totalUnresolvedLinkCount "\n"
+full_report_with_debug << "Liens supprimes : " totalDeletedCount "\n"
+
+
+all_changes_report << "\nResume global\n"
+all_changes_report << "Objets parcourus : " totalObjectCount "\n"
+all_changes_report << "Liens sortants trouves : " totalFoundLinkCount "\n"
+all_changes_report << "Liens sortants examines : " totalExaminedCount "\n"
+all_changes_report << "Liens dont la cible n'a pas pu etre resolue : " totalUnresolvedLinkCount "\n"
+all_changes_report << "Liens supprimes : " totalDeletedCount "\n"
+
+close full_report_with_debug
+close all_changes_report
 
 print "\nResume global\n"
 print "Objets parcourus : " totalObjectCount "\n"
 print "Liens sortants trouves : " totalFoundLinkCount "\n"
 print "Liens sortants examines : " totalExaminedCount "\n"
 print "Liens supprimes : " totalDeletedCount "\n"
-print "Rapport : " REPORT "\n"
+print "Rapport : " full_report_with_debug_path "\n"
 ack "Traitement termine. " totalDeletedCount " lien(s) supprime(s)."

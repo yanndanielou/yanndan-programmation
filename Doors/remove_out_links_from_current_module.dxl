@@ -5,10 +5,7 @@ pragma runLim, 0
 
 print today
 
-Date exportDate = today()
-string exportDateText = (exportDate "")
-
-string REPORT = "\\\\Client\\C$\\D\\Github\\yanndanielou-programmation\\Doors\\output\\report_" exportDateText ".log"
+string REPORT = "\\\\Client\\C$\\D\\Github\\yanndanielou-programmation\\Doors\\output\\report_" current_timestamp_to_string_for_file_suffix() ".log"
 
 bool cible(string targetIdentifier)
 {

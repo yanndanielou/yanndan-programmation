@@ -4,14 +4,12 @@
 // A verifier au premier essai selon la version de DOORS : type(), fullName(), folder().
 
 pragma runLim, 0
+#include "current_timestamp.dxl"
 
 string ROOT = "/Projects/TS RA MT/Realization Projects FR/1601_Paris_NExTEO"
 
 
-Date exportDate = today()
-string exportDateText = (exportDate "")
-
-string FICHIER = "output\\All modules in 1601_Paris_NExTEO" exportDateText ".tsv"
+string FICHIER = "output\\All modules in 1601_Paris_NExTEO" current_timestamp_to_string_for_file_suffix() ".tsv"
 int PROFONDEUR_MAX = 14
 
 Stream sortie = write FICHIER

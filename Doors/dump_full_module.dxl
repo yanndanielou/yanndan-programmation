@@ -47,7 +47,6 @@ if (null m) {
     halt
 }
 
-//string outputPath = "\\\\Client\\C$\\D\\Github\\yanndanielou-programmation\\Doors\\output\\" name(m) "_" exportDateText ".json"
 string outputPath = "output\\" name(m) "_" current_timestamp_to_string_for_file_suffix() ".json"
 
 Stream output = write outputPath
