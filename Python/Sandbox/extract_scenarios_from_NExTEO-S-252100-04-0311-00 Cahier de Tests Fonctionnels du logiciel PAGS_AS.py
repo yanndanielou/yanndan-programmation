@@ -11,6 +11,9 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Iterator
 
+from openpyxl import Workbook
+from openpyxl.styles import Alignment, Font, PatternFill
+from openpyxl.utils import get_column_letter
 from docx import Document
 from docx.document import Document as DocumentType
 from docx.table import Table
@@ -207,6 +210,49 @@ def readable_document_path(source_path: Path) -> Iterator[Path]:
         yield converted_path
 
 
+def write_xlsx(tests: list[dict[str, str]], output_path: Path) -> None:
+    columns = [
+        "numero_chapitre",
+        "nom_chapitre",
+        "cas_de_test",
+        "famille_d_essais",
+        "titre",
+        "environnement_de_test",
+        "auteur",
+        "exigences",
+        "type_de_test",
+        "description",
+    ]
+
+    workbook = Workbook()
+    worksheet = workbook.active
+    worksheet.title = "Cas de test"
+    worksheet.append(columns)
+
+    header_fill = PatternFill("solid", fgColor="D9EAF7")
+    for cell in worksheet[1]:
+        cell.font = Font(bold=True)
+        cell.fill = header_fill
+        cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+
+    for test in tests:
+        worksheet.append([test.get(column, "") for column in columns])
+
+    worksheet.freeze_panes = "A2"
+    worksheet.auto_filter.ref = worksheet.dimensions
+    for column_index, column in enumerate(columns, start=1):
+        values = [column] + [test.get(column, "") for test in tests]
+        max_length = max(len(value) for value in values)
+        worksheet.column_dimensions[get_column_letter(column_index)].width = min(
+            max(max_length + 2, 12), 60
+        )
+    for row in worksheet.iter_rows(min_row=2):
+        for cell in row:
+            cell.alignment = Alignment(vertical="top", wrap_text=True)
+
+    workbook.save(output_path)
+
+
 def main() -> None:
     argument_parser = argparse.ArgumentParser(
         description="Extrait les cas de test NExTEO PAGS_AS d'un document Word."
@@ -230,6 +276,9 @@ def main() -> None:
     if not source_path.is_file():
         argument_parser.error(f"Fichier introuvable : {source_path}")
     output_path = arguments.output or source_path.with_suffix(".json")
+    if output_path.suffix.lower() != ".json":
+        output_path = output_path.with_suffix(".json")
+    xlsx_output_path = output_path.with_suffix(".xlsx")
 
     with readable_document_path(source_path) as document_path:
         tests = parse_document(document_path, arguments.from_chapter)
@@ -238,7 +287,11 @@ def main() -> None:
         json.dumps(tests, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
-    print(f"{len(tests)} cas de test exportes dans {output_path}")
+    write_xlsx(tests, xlsx_output_path)
+    print(
+        f"{len(tests)} cas de test exportes dans {output_path} "
+        f"et {xlsx_output_path}"
+    )
 
 
 if __name__ == "__main__":
