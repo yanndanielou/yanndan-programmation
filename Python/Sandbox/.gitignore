@@ -6,3 +6,5 @@ Sudokus/
 sandbox.py
 output/
 *celine*
+*.json
+*.xlsx
