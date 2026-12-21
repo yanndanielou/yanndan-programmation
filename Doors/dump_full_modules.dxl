@@ -306,7 +306,7 @@ void dump_module_in_tsv_by_path(string module_path, bool include_timetsamp_suffi
         return
     }
 
-    output << "identifier\tIADT\tREQ Comment\tREQ Statement\tIADT Actions\tIADT Comment\tNumber of out links\n"
+    output << "identifier\tIADT\tREQ Comment\tREQ Statement\tIADT Actions\tIADT Comment\tNumber of out links\tREQ TST Imported From\n"
 
     Object o
     Link l
@@ -324,7 +324,9 @@ void dump_module_in_tsv_by_path(string module_path, bool include_timetsamp_suffi
         output << tsvEscape(object_attribute_value(o, "REQ Statement")) << "\t"
         output << tsvEscape(object_attribute_value(o, "IADT Actions")) << "\t"
         output << tsvEscape(object_attribute_value(o, "IADT Comment")) << "\t"
+        output << tsvEscape(object_attribute_value(o, "IADT Comment")) << "\t"
         output << (outgoingLinkCount "") << "\n"
+        output << tsvEscape(object_attribute_value(o, "REQ TST Imported From")) << "\t"
     }
 
     close output
