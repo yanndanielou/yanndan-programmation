@@ -1,0 +1,12 @@
+
+pragma runLim, 0
+#include "csv_utils.dxl"
+#include "remove_out_links_from_modules.dxl"
+#include "dump_full_modules.dxl"
+#include "next_data.dxl"
+
+print dateAndTime(today())
+
+dump_to_json_all_modules_names_given_as_csv(beg_modules_names_csv, true, false,"")
+remove_links_from_modules_with_criterias("CFX00962485 ", beg_modules_names_csv, "", "NExTEO_ATC_SFS_184,NExTEO_ATC_SFS_186,NExTEO_ATC_SFS_5211,NExTEO_ATC_SFS_187,NExTEO_ATC_SFS_6177,NExTEO_ATC_SFS_245,NExTEO_ATC_SFS_6270,NExTEO_ATC_SFS_249,NExTEO_ATC_SFS_250,NExTEO_ATC_SFS_307", false)
+dump_to_json_all_modules_names_given_as_csv(beg_modules_names_csv, true, false,"")

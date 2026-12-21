@@ -1,0 +1,17 @@
+// Exporte plusieurs modules DOORS en JSON, objets, attributs et liens compris.
+// Les noms des modules sont configures dans les premieres lignes apres pragma.
+// Le chemin utilise le nom de chaque module et la date courante.
+pragma runLim, 0
+#include "current_timestamp.dxl"
+#include "csv_utils.dxl"
+#include "dump_full_modules.dxl"
+
+print dateAndTime(today())
+
+//string important_paths_csv = "/1601_Paris_NExTEO/03_SSRS/NExTEO_ATC/NExTEO_ATC_SFS,/1601_Paris_NExTEO/01_SRS/NExTEO_ISPEC_EVC,/1601_Paris_NExTEO/01_SRS/NExTEO_ISPEC_SIG"
+string important_paths_csv = "/1601_Paris_NExTEO/03_SSRS/NExTEO_ATC/NExTEO_ATC_SFS"
+
+dump_to_tsv_and_json_all_modules_names_given_as_csv(important_paths_csv, true, false, "NExTEO_ATC_SFS_184,NExTEO_ATC_SFS_186,NExTEO_ATC_SFS_5211,NExTEO_ATC_SFS_187,NExTEO_ATC_SFS_6177,NExTEO_ATC_SFS_245,NExTEO_ATC_SFS_6270,NExTEO_ATC_SFS_249,NExTEO_ATC_SFS_250,NExTEO_ATC_SFS_307")
+
+
+
