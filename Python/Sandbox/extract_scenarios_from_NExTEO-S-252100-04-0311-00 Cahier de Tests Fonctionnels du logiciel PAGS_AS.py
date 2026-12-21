@@ -21,7 +21,6 @@ from docx.text.paragraph import Paragraph
 from docx.oxml.text.paragraph import CT_P
 from docx.oxml.table import CT_Tbl
 
-
 FIELD_LABELS = {
     "cas_de_test": ("cas de test",),
     "famille_d_essais": ("famille d essais", "famille des essais"),
@@ -45,11 +44,7 @@ CHAPTER_HEADINGS = {
 
 def normalize_text(value: str) -> str:
     decomposed = unicodedata.normalize("NFKD", value)
-    without_accents = "".join(
-        character
-        for character in decomposed
-        if not unicodedata.combining(character)
-    )
+    without_accents = "".join(character for character in decomposed if not unicodedata.combining(character))
     return " ".join(re.sub(r"[^a-z0-9]+", " ", without_accents.lower()).split())
 
 
@@ -63,11 +58,7 @@ def recognized_field(value: str) -> str | None:
 
 def extract_table_fields(table: Table) -> dict[str, str] | None:
     fields: dict[str, str] = {}
-    known_labels = {
-        normalize_text(label)
-        for labels in FIELD_LABELS.values()
-        for label in labels
-    }
+    known_labels = {normalize_text(label) for labels in FIELD_LABELS.values() for label in labels}
 
     for row in table.rows:
         cells = list(row.cells)
@@ -112,18 +103,8 @@ def iter_document_blocks(document: DocumentType) -> Iterator[Paragraph | Table]:
 def is_heading(paragraph: Paragraph) -> bool:
     style_name = paragraph.style.name.lower() if paragraph.style else ""
     paragraph_properties = paragraph._p.pPr
-    has_outline_level = (
-        paragraph_properties is not None
-        and paragraph_properties.find(
-            "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}outlineLvl"
-        )
-        is not None
-    )
-    return (
-        style_name.startswith(("heading", "titre"))
-        or style_name == "title"
-        or has_outline_level
-    )
+    has_outline_level = paragraph_properties is not None and paragraph_properties.find("{http://schemas.openxmlformats.org/wordprocessingml/2006/main}outlineLvl") is not None
+    return style_name.startswith(("heading", "titre")) or style_name == "title" or has_outline_level
 
 
 def chapter_from_heading(paragraph: Paragraph) -> tuple[int | None, str]:
@@ -139,11 +120,26 @@ def chapter_from_heading(paragraph: Paragraph) -> tuple[int | None, str]:
     return None, heading_text
 
 
+def chapter_index(document: DocumentType) -> dict[str, tuple[str, str]]:
+    index: dict[str, tuple[str, str]] = {}
+    for paragraph in document.paragraphs:
+        parts = [part.strip() for part in paragraph.text.split("\t")]
+        if len(parts) < 2:
+            continue
+        number = parts[0].rstrip(".")
+        title = parts[1].strip()
+        if re.fullmatch(r"\d+(?:\.\d+)+", number):
+            index[normalize_text(title)] = (number, title)
+    return index
+
+
 def parse_document(document_path: Path, first_chapter: int = 7) -> list[dict[str, str]]:
     document = Document(str(document_path))
     tests: list[dict[str, str]] = []
-    current_chapter_number: int | None = None
-    current_chapter_name = ""
+    current_root_chapter_number: int | None = None
+    current_root_chapter_name = ""
+    chapter_details = ("", "")
+    chapter_index_by_title = chapter_index(document)
 
     for block in iter_document_blocks(document):
         if isinstance(block, Paragraph):
@@ -151,27 +147,33 @@ def parse_document(document_path: Path, first_chapter: int = 7) -> list[dict[str
                 continue
             heading_chapter, heading_name = chapter_from_heading(block)
             if heading_chapter is not None:
-                current_chapter_number = heading_chapter
-                current_chapter_name = heading_name
+                current_root_chapter_number = heading_chapter
+                current_root_chapter_name = heading_name
+                chapter_details = ("", "")
+            else:
+                normalized_heading = normalize_text(block.text)
+                exact_chapter = chapter_index_by_title.get(normalized_heading)
+                if exact_chapter is not None:
+                    chapter_details = exact_chapter
             continue
 
-        if current_chapter_number is None or current_chapter_number < first_chapter:
+        if current_root_chapter_number is None or current_root_chapter_number < first_chapter:
             continue
         fields = extract_table_fields(block)
         if fields is not None:
+            exact_number, exact_title = chapter_details
             tests.append(
                 {
-                    "numero_chapitre": str(current_chapter_number),
-                    "nom_chapitre": current_chapter_name,
+                    "numero_chapitre_parent": str(current_root_chapter_number),
+                    "nom_chapitre_parent": current_root_chapter_name,
+                    "numero_chapitre_exact": exact_number,
+                    "titre_chapitre": exact_title,
                     **fields,
                 }
             )
 
     if not tests:
-        raise ValueError(
-            "Aucun cas de test trouve a partir du chapitre "
-            f"{first_chapter}. Verifiez le format du document Word."
-        )
+        raise ValueError("Aucun cas de test trouve a partir du chapitre " f"{first_chapter}. Verifiez le format du document Word.")
     return tests
 
 
@@ -188,9 +190,7 @@ def readable_document_path(source_path: Path) -> Iterator[Path]:
         import win32com.client
     except ImportError as error:
         raise RuntimeError(
-            "La lecture d'un fichier .doc necessite Microsoft Word et pywin32. "
-            "Installez pywin32 (pip install pywin32), ou convertissez le fichier "
-            "en .docx puis relancez le script."
+            "La lecture d'un fichier .doc necessite Microsoft Word et pywin32. " "Installez pywin32 (pip install pywin32), ou convertissez le fichier " "en .docx puis relancez le script."
         ) from error
 
     with tempfile.TemporaryDirectory(prefix="nexteo_ctf_") as temporary_directory:
@@ -199,9 +199,7 @@ def readable_document_path(source_path: Path) -> Iterator[Path]:
         word.Visible = False
         document = None
         try:
-            document = word.Documents.Open(
-                str(source_path.resolve()), ReadOnly=True, AddToRecentFiles=False
-            )
+            document = word.Documents.Open(str(source_path.resolve()), ReadOnly=True, AddToRecentFiles=False)
             document.SaveAs2(str(converted_path), FileFormat=16)
         finally:
             if document is not None:
@@ -212,8 +210,10 @@ def readable_document_path(source_path: Path) -> Iterator[Path]:
 
 def write_xlsx(tests: list[dict[str, str]], output_path: Path) -> None:
     columns = [
-        "numero_chapitre",
-        "nom_chapitre",
+        "numero_chapitre_parent",
+        "nom_chapitre_parent",
+        "numero_chapitre_exact",
+        "titre_chapitre",
         "cas_de_test",
         "famille_d_essais",
         "titre",
@@ -243,9 +243,7 @@ def write_xlsx(tests: list[dict[str, str]], output_path: Path) -> None:
     for column_index, column in enumerate(columns, start=1):
         values = [column] + [test.get(column, "") for test in tests]
         max_length = max(len(value) for value in values)
-        worksheet.column_dimensions[get_column_letter(column_index)].width = min(
-            max(max_length + 2, 12), 60
-        )
+        worksheet.column_dimensions[get_column_letter(column_index)].width = min(max(max_length + 2, 12), 60)
     for row in worksheet.iter_rows(min_row=2):
         for cell in row:
             cell.alignment = Alignment(vertical="top", wrap_text=True)
@@ -254,9 +252,7 @@ def write_xlsx(tests: list[dict[str, str]], output_path: Path) -> None:
 
 
 def main() -> None:
-    argument_parser = argparse.ArgumentParser(
-        description="Extrait les cas de test NExTEO PAGS_AS d'un document Word."
-    )
+    argument_parser = argparse.ArgumentParser(description="Extrait les cas de test NExTEO PAGS_AS d'un document Word.")
     argument_parser.add_argument("document", type=Path, help="Fichier source .doc ou .docx")
     argument_parser.add_argument(
         "-o",
@@ -288,10 +284,7 @@ def main() -> None:
         encoding="utf-8",
     )
     write_xlsx(tests, xlsx_output_path)
-    print(
-        f"{len(tests)} cas de test exportes dans {output_path} "
-        f"et {xlsx_output_path}"
-    )
+    print(f"{len(tests)} cas de test exportes dans {output_path} " f"et {xlsx_output_path}")
 
 
 if __name__ == "__main__":
