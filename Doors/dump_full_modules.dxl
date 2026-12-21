@@ -62,7 +62,33 @@ string text_after_last_slash(string text)
     delete resultBuffer
     return result
 }
-void dump_module_in_json_by_path(string module_path, bool include_timetsamp_suffix, bool display_popup)
+
+bool is_allowed_identifier(Object o, string allowed_identifiers_as_csv_if_not_empty)
+{
+    if (allowed_identifiers_as_csv_if_not_empty == "") return true
+
+    Skip allowedIdentifiers = split_csv(allowed_identifiers_as_csv_if_not_empty)
+    int allowedIdentifierCount = csv_item_count(allowed_identifiers_as_csv_if_not_empty)
+    string objectIdentifier = identifier(o)
+
+    int allowedIdentifierIndex
+    for (allowedIdentifierIndex = 0;
+         allowedIdentifierIndex < allowedIdentifierCount;
+         allowedIdentifierIndex++) {
+        string allowedIdentifier
+        if (find(allowedIdentifiers, allowedIdentifierIndex, allowedIdentifier)) {
+            if (allowedIdentifier == objectIdentifier) {
+                delete allowedIdentifiers
+                return true
+            }
+        }
+    }
+
+    delete allowedIdentifiers
+    return false
+}
+
+void dump_module_in_json_by_path(string module_path, bool include_timetsamp_suffix, bool display_popup, string allowed_identifiers_as_csv_if_not_empty)
 {
         // print module_name "\n"
             // ack "Module " module_name
@@ -113,6 +139,7 @@ void dump_module_in_json_by_path(string module_path, bool include_timetsamp_suff
 
             for o in m do {
                 if (isDeleted o) continue
+                if (!is_allowed_identifier(o, allowed_identifiers_as_csv_if_not_empty)) continue
 
                 if (!firstObject) output << ",\n"
                 firstObject = false
@@ -282,7 +309,7 @@ string object_attribute_value(Object o, string attributeName)
     return value
 }
 
-void dump_module_in_tsv_by_path(string module_path, bool include_timetsamp_suffix, bool display_popup)
+void dump_module_in_tsv_by_path(string module_path, bool include_timetsamp_suffix, bool display_popup, string allowed_identifiers_as_csv_if_not_empty)
 {
     string module_path_last_part = text_after_last_slash(module_path)
 
@@ -312,6 +339,7 @@ void dump_module_in_tsv_by_path(string module_path, bool include_timetsamp_suffi
     Link l
     for o in m do {
         if (isDeleted o) continue
+        if (!is_allowed_identifier(o, allowed_identifiers_as_csv_if_not_empty)) continue
 
         int outgoingLinkCount = 0
         for l in all(o -> "*") do {
@@ -337,7 +365,7 @@ void dump_module_in_tsv_by_path(string module_path, bool include_timetsamp_suffi
     }
 }
 
-void dump_to_json_all_modules_names_given_as_csv(string modules_names_csv, bool include_timetsamp_suffix, bool display_popup)
+void dump_to_json_all_modules_names_given_as_csv(string modules_names_csv, bool include_timetsamp_suffix, bool display_popup, string allowed_identifiers_as_csv_if_not_empty)
 {      
     Skip moduleNamesSkip = split_csv(modules_names_csv)
     int moduleCount = csv_item_count(modules_names_csv)
@@ -350,7 +378,7 @@ void dump_to_json_all_modules_names_given_as_csv(string modules_names_csv, bool 
 
         if (find(moduleNamesSkip, moduleIndex, module_path))
         {
-            dump_module_in_json_by_path(module_path, include_timetsamp_suffix, false)
+            dump_module_in_json_by_path(module_path, include_timetsamp_suffix, false, allowed_identifiers_as_csv_if_not_empty)
         }
     }
 
@@ -361,7 +389,7 @@ void dump_to_json_all_modules_names_given_as_csv(string modules_names_csv, bool 
 
 }
 
-void dump_to_tsv_all_modules_names_given_as_csv(string modules_names_csv, bool include_timetsamp_suffix, bool display_popup)
+void dump_to_tsv_all_modules_names_given_as_csv(string modules_names_csv, bool include_timetsamp_suffix, bool display_popup, string allowed_identifiers_as_csv_if_not_empty)
 {      
     Skip moduleNamesSkip = split_csv(modules_names_csv)
     int moduleCount = csv_item_count(modules_names_csv)
@@ -373,7 +401,7 @@ void dump_to_tsv_all_modules_names_given_as_csv(string modules_names_csv, bool i
 
         if (find(moduleNamesSkip, moduleIndex, module_path))
         {
-            dump_module_in_tsv_by_path(module_path, include_timetsamp_suffix, false)
+            dump_module_in_tsv_by_path(module_path, include_timetsamp_suffix, false, allowed_identifiers_as_csv_if_not_empty)
         }
     }
 
