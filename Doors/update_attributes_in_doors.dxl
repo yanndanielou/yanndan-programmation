@@ -1,23 +1,6 @@
 // Met a jour un attribut textuel sur l'objet d'identifiant object_identifier
 // du module actuellement ouvert.
 
-void update_string_attribute_by_object_identifier_and_module_path(string module_path,
-                                        string object_identifier,
-                                      string attribute_name,
-                                      string new_value, 
-                                      bool save_module, 
-                                      bool close_module)
-{
-
-    Module module = edit(module_name, true, true);
-    
-    if (null module)
-    {
-            Ack "Impossible d'ouvrir le module : " module_name "\n"
-            return
-    }
-    update_string_attribute_by_object_identifier_and_module_reference(module, object_identifier, attribute_name, new_value, save_module, close_module)
-}
 
 void update_string_attribute_by_object_identifier_and_module_reference(Module module,
                                         string object_identifier,
@@ -81,4 +64,22 @@ void update_string_attribute_by_object_identifier_and_module_reference(Module mo
         {
             close module
         } 
+}
+
+void update_string_attribute_by_object_identifier_and_module_path(string module_path,
+                                        string object_identifier,
+                                      string attribute_name,
+                                      string new_value, 
+                                      bool save_module, 
+                                      bool close_module)
+{
+
+    Module module = edit(module_path, true, true);
+    
+    if (null module)
+    {
+            ack "Impossible d'ouvrir le module : " module_path "\n"
+            return
+    }
+    update_string_attribute_by_object_identifier_and_module_reference(module, object_identifier, attribute_name, new_value, save_module, close_module)
 }
