@@ -67,12 +67,12 @@ def link_csv_and_sysver_requirements(sysver_excel_file_path: str, cmc_excel_file
         if requirement_id and requirement_id not in seen_requirements and requirement_id.upper().startswith(("NEXTEO_ATC", "NEXTEO_ISEPC")):
             seen_requirements.add(requirement_id)
             requirements.append(requirement_id)
-            logger_config.print_and_log_info_if(len(seen_requirements) % 100 == 0, f"{len(seen_requirements)} found so far...")
+            logger_config.print_and_log_info_if(len(seen_requirements) % 100 == 0, f"{len(seen_requirements)} requirements found so far...")
 
     with logger_config.stopwatch_with_label(f"Close {sysver_path}", inform_beginning=True):
         sysver_workbook.close()
 
-    logger_config.print_and_log_info(f"{len(seen_requirements)} found")
+    logger_config.print_and_log_info(f"{len(seen_requirements)} requirements found")
 
     cmc_workbook = load_workbook(cmc_path, read_only=True, data_only=True)
     anomalies: list[dict[str, str]] = []
