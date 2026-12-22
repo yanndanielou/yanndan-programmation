@@ -106,22 +106,24 @@ def link_csv_and_sysver_requirements(sysver_excel_file_path: str, cmc_excel_file
                     "anomalies": matches,
                 }
             )
+            all_anomalies_of_requirement_full_text_description_cell = "\n".join([f"{anomaly["CFXID"]} {anomaly["Headline"]} {anomaly["Description"]}" for anomaly in matches])
+            all_anomalies_cfxid_and_headline = "\n".join([f"{anomaly["CFXID"]} {anomaly["Headline"]}" for anomaly in matches])
+            excel_rows.append(
+                (
+                    requirement_id,
+                    all_anomalies_cfxid_and_headline,
+                    f"{len(matches)}",
+                    all_anomalies_of_requirement_full_text_description_cell,
+                )
+            )
             for anomaly in matches:
                 anomalies_requirments_match += 1
-                logger_config.print_and_log_info(f"{requirement_id} found in {anomaly["CFXID"]}")
-                excel_rows.append(
-                    (
-                        requirement_id,
-                        anomaly["CFXID"],
-                        anomaly["Headline"],
-                        anomaly["Description"],
-                    )
-                )
+                logger_config.print_and_log_info(f"{requirement_id} found in {anomaly["CFXID"]}", do_not_print=True)
 
     logger_config.print_and_log_info(f"{anomalies_requirments_match} anomalies_requirments_match found")
 
     output_directory = sysver_path.parent
-    output_stem = f"{sysver_path.stem}_linked_cfx"
+    output_stem = "Lien entre CFX et anomalies Sysver"
     excel_output_path = output_directory / f"{output_stem}.xlsx"
     json_output_path = output_directory / f"{output_stem}.json"
 
@@ -129,7 +131,7 @@ def link_csv_and_sysver_requirements(sysver_excel_file_path: str, cmc_excel_file
         workbook = Workbook()
         worksheet = workbook.active
         worksheet.title = "Report"
-        worksheet.append(["Requirement ID", "CFXID", "Headline", "Description"])
+        worksheet.append(["Requirement ID", "All anomalies (CFX id et titre)", "Nombre anomalies", "All anomalies (y compris texte)"])
         for excel_row in excel_rows:
             worksheet.append(excel_row)
         workbook.save(excel_output_path)
