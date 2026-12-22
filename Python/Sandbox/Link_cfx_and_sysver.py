@@ -30,55 +30,44 @@ def _contains_requirement_id(requirement_id: str, text: str) -> bool:
 
 
 def _find_header_row(worksheet: Any, required_headers: set[str]) -> tuple[int, dict[str, int]] | None:
+    headers_found: dict[str, int] = {}
     for row_number in range(1, worksheet.max_row + 1):
-        headers: dict[str, int] = {}
         for column_number in range(1, worksheet.max_column + 1):
             value = _display_value(worksheet.cell(row_number, column_number).value)
             if value:
-                headers[_normalized(value)] = column_number
+                headers_found[value] = column_number
 
-        if all(_normalized(header) in headers for header in required_headers):
-            return row_number, headers
+        if all(header in headers_found for header in required_headers):
+            return row_number, headers_found
     return None
 
 
-def link_csv_and_sysver_requirements(sysver_excel_file_path: str, cmc_excel_file_path: str) -> None:
-    sysver_path = Path(sysver_excel_file_path)
-    cmc_path = Path(cmc_excel_file_path)
-
-    if not sysver_path.is_file():
-        raise FileNotFoundError(sysver_path)
-    if not cmc_path.is_file():
-        raise FileNotFoundError(cmc_path)
+def get_all_requirements(sysver_path: str) -> set[str]:
 
     with logger_config.stopwatch_with_label(f"Load {sysver_path}", inform_beginning=True):
         sysver_workbook = load_workbook(sysver_path, read_only=True, data_only=True)
-    requirements: list[str] = []
-    seen_requirements: set[str] = set()
     worksheet = sysver_workbook["Sheet1"]
-    first_row = 1
-    first_value = _display_value(worksheet.cell(1, 2).value)
-    first_cell = _normalized(first_value)
 
-    for row_number in range(first_row, worksheet.max_row + 1):
-        logger_config.print_and_log_info_if(row_number % 100 == 0, f"{row_number}th row..")
+    column_requirements_contents = [str(row[0]) for row in worksheet.iter_rows(min_col=2, max_col=2, values_only=True) if row[0]]
+    requirements_list = [requirement for requirement in column_requirements_contents if requirement.upper().startswith(("NEXTEO_ATC", "NEXTEO_ISEPC"))]
+    requirements_set = {requirement for requirement in requirements_list}
 
-        requirement_id = _display_value(worksheet.cell(row_number, 2).value)
-        if requirement_id and requirement_id not in seen_requirements and requirement_id.upper().startswith(("NEXTEO_ATC", "NEXTEO_ISEPC")):
-            seen_requirements.add(requirement_id)
-            requirements.append(requirement_id)
-            logger_config.print_and_log_info_if(len(seen_requirements) % 100 == 0, f"{len(seen_requirements)} requirements found so far...")
+    logger_config.print_and_log_info(f"{len(column_requirements_contents)} items in column 2")
+    logger_config.print_and_log_info(f"{len(requirements_list)} requirements found")
+    logger_config.print_and_log_info(f"{len(requirements_set)} unique requirements found")
 
-    with logger_config.stopwatch_with_label(f"Close {sysver_path}", inform_beginning=True):
-        sysver_workbook.close()
+    assert requirements_set
+    return requirements_set
 
-    logger_config.print_and_log_info(f"{len(seen_requirements)} requirements found")
+
+def get_all_anomalies(cmc_path: str) -> set[str]:
 
     cmc_workbook = load_workbook(cmc_path, read_only=True, data_only=True)
     anomalies: list[dict[str, str]] = []
     for worksheet in cmc_workbook.worksheets:
         header_location = _find_header_row(worksheet, {"CFXID", "Headline", "Description"})
         if header_location is None:
+            logger_config.print_and_log_error(f"Header line not found in {worksheet}")
             continue
 
         header_row, headers = header_location
@@ -100,9 +89,28 @@ def link_csv_and_sysver_requirements(sysver_excel_file_path: str, cmc_excel_file
                 )
     cmc_workbook.close()
 
+    assert anomalies
+    logger_config.print_and_log_info(f"{len(anomalies)} anomalies found")
+    return anomalies
+
+
+def link_csv_and_sysver_requirements(sysver_excel_file_path: str, cmc_excel_file_path: str) -> None:
+    sysver_path = Path(sysver_excel_file_path)
+    cmc_path = Path(cmc_excel_file_path)
+
+    if not sysver_path.is_file():
+        raise FileNotFoundError(sysver_path)
+    if not cmc_path.is_file():
+        raise FileNotFoundError(cmc_path)
+
+    anomalies = get_all_anomalies(cmc_path)
+    requirements_set = get_all_requirements(sysver_path)
+
     report: list[dict[str, Any]] = []
     excel_rows: list[tuple[str, str, str, str]] = []
-    for requirement_id in requirements:
+    for requirement_id in requirements_set:
+        if not isinstance(requirement_id, str):
+            continue
         matches = [anomaly for anomaly in anomalies if _contains_requirement_id(requirement_id, anomaly["CFXID"]) or _contains_requirement_id(requirement_id, anomaly["Headline"])]
         report.append(
             {
@@ -112,6 +120,7 @@ def link_csv_and_sysver_requirements(sysver_excel_file_path: str, cmc_excel_file
         )
         if matches:
             for anomaly in matches:
+                logger_config.print_and_log_info(f"{requirement_id} found in {anomaly.keys()}")
                 excel_rows.append(
                     (
                         requirement_id,
