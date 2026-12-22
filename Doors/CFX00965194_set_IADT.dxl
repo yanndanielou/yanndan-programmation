@@ -1,0 +1,24 @@
+
+pragma runLim, 0
+#include "csv_utils.dxl"
+#include "current_timestamp.dxl"
+#include "dump_full_modules.dxl"
+#include "update_attributes_in_doors.dxl"
+
+print dateAndTime(today())
+
+string sfs_atc = "/1601_Paris_NExTEO/03_SSRS/NExTEO_ATC/NExTEO_ATC_SFS"
+
+string requirements_id [5];
+requirements_id[0] = "NExTEO_ATC_SFS_7000"
+int requirements_id_size = 5
+
+
+int requirements_id_iterator
+for (requirements_id_iterator = 0; requirements_id_iterator < requirements_id_size; requirements_id_iterator++)
+{
+        string requirement_id  = requirements_id[requirements_id_iterator]
+        dump_module_in_json_by_path(sfs_atc, true, false,requirements_id)
+        update_string_attribute_by_object_identifier_and_module_path(sfs_atc, requirement_id, "IADT", "Test",false,false)
+        dump_module_in_json_by_path(sfs_atc, true, false,requirements_id)
+}
