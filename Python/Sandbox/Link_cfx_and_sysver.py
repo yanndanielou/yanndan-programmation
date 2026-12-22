@@ -91,19 +91,20 @@ def link_csv_and_sysver_requirements(sysver_excel_file_path: str, cmc_excel_file
 
     anomalies_requirments_match = 0
 
-    report: list[dict[str, Any]] = []
+    report_for_json: list[dict[str, Any]] = []
     excel_rows: list[tuple[str, str, str, str]] = []
     for requirement_id in requirements_set:
         if not isinstance(requirement_id, str):
             continue
         matches = [anomaly for anomaly in anomalies if _contains_requirement_id(requirement_id, anomaly["CFXID"]) or _contains_requirement_id(requirement_id, anomaly["Headline"])]
-        report.append(
-            {
-                "requirement_id": requirement_id,
-                "anomalies": matches,
-            }
-        )
+
         if matches:
+            report_for_json.append(
+                {
+                    "requirement_id": requirement_id,
+                    "anomalies": matches,
+                }
+            )
             for anomaly in matches:
                 anomalies_requirments_match += 1
                 logger_config.print_and_log_info(f"{requirement_id} found in {anomaly["CFXID"]}")
@@ -115,8 +116,6 @@ def link_csv_and_sysver_requirements(sysver_excel_file_path: str, cmc_excel_file
                         anomaly["Description"],
                     )
                 )
-        else:
-            excel_rows.append((requirement_id, "", "", ""))
 
     logger_config.print_and_log_info(f"{anomalies_requirments_match} anomalies_requirments_match found")
 
@@ -136,7 +135,7 @@ def link_csv_and_sysver_requirements(sysver_excel_file_path: str, cmc_excel_file
 
     with logger_config.stopwatch_with_label(f"Create {json_output_path}"):
         with json_output_path.open("w", encoding="utf-8") as json_file:
-            json.dump(report, json_file, ensure_ascii=False, indent=2)
+            json.dump(report_for_json, json_file, ensure_ascii=False, indent=2)
 
 
 def main() -> None:
