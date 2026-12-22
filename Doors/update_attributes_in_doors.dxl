@@ -1,10 +1,30 @@
 // Met a jour un attribut textuel sur l'objet d'identifiant object_identifier
 // du module actuellement ouvert.
 
-void update_string_attribute_in_doors(Module module,
+void update_string_attribute_by_object_identifier_and_module_path(string module_path,
                                         string object_identifier,
                                       string attribute_name,
-                                      string new_value)
+                                      string new_value, 
+                                      bool save_module, 
+                                      bool close_module)
+{
+
+    Module module = edit(module_name, true, true);
+    
+    if (null module)
+    {
+            Ack "Impossible d'ouvrir le module : " module_name "\n"
+            return
+    }
+    update_string_attribute_by_object_identifier_and_module_reference(module, object_identifier, attribute_name, new_value, save_module, close_module)
+}
+
+void update_string_attribute_by_object_identifier_and_module_reference(Module module,
+                                        string object_identifier,
+                                      string attribute_name,
+                                      string new_value, 
+                                      bool save_module, 
+                                      bool close_module)
 {
         if (null module)
         {
@@ -51,4 +71,14 @@ void update_string_attribute_in_doors(Module module,
                       "l'objet " object_identifier ", attribut " attribute_name
                       " : " errorText "\n"
         }
+
+        if(save_module)
+        {
+            save module
+        }
+
+        if(close_module)
+        {
+            close module
+        } 
 }
