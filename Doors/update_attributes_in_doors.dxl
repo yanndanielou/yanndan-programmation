@@ -1,0 +1,54 @@
+// Met a jour un attribut textuel sur l'objet d'identifiant object_identifier
+// du module actuellement ouvert.
+
+void update_string_attribute_in_doors(Module module,
+                                        string object_identifier,
+                                      string attribute_name,
+                                      string new_value)
+{
+        if (null module)
+        {
+                print "update_string_attribute_in_doors: aucun module courant.\n"
+                return
+        }
+
+        AttrDef ad = find(module, attribute_name)
+        if (null ad)
+        {
+                print "update_string_attribute_in_doors: attribut absent du module : "
+                      attribute_name "\n"
+                return
+        }
+
+        Object target = null
+
+        Object obj_iterator
+        for obj_iterator in module do
+        {
+                if (isDeleted obj_iterator) continue
+
+                if (identifier(obj_iterator) == object_identifier)
+                {
+                        target = obj_iterator
+                        break
+                }
+        }
+
+        if (null target)
+        {
+                print "update_string_attribute_in_doors: objet introuvable : "
+                      object_identifier "\n"
+                return
+        }
+
+        noError() 
+        target.(attribute_name) = new_value
+
+        string errorText = lastError()
+        if (length errorText > 0)
+        {
+                print "update_string_attribute_in_doors: impossible de mettre a jour "
+                      "l'objet " object_identifier ", attribut " attribute_name
+                      " : " errorText "\n"
+        }
+}
