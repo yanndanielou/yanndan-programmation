@@ -1,45 +1,26 @@
 import json
-import re
 from pathlib import Path
 from typing import Any
 
+import pandas as pd
 from openpyxl import Workbook, load_workbook
 
 from logger import logger_config
 
 
 def _display_value(value: Any) -> str:
-    if value is None:
+    if value is None or bool(pd.isna(value)):
         return ""
     if isinstance(value, float) and value.is_integer():
         return str(int(value))
     return str(value).strip()
 
 
-def _normalized(value: str) -> str:
-    return re.sub(r"[^0-9A-Za-z]", "", value).casefold()
-
-
 def _contains_requirement_id(requirement_id: str, text: str) -> bool:
     if not requirement_id or not text:
         return False
 
-    requirement_normalized = _normalized(requirement_id)
-    text_normalized = _normalized(text)
-    return bool(requirement_normalized) and requirement_normalized in text_normalized
-
-
-def _find_header_row(worksheet: Any, required_headers: set[str]) -> tuple[int, dict[str, int]] | None:
-    headers_found: dict[str, int] = {}
-    for row_number in range(1, worksheet.max_row + 1):
-        for column_number in range(1, worksheet.max_column + 1):
-            value = _display_value(worksheet.cell(row_number, column_number).value)
-            if value:
-                headers_found[value] = column_number
-
-        if all(header in headers_found for header in required_headers):
-            return row_number, headers_found
-    return None
+    return bool(requirement_id) and requirement_id in text
 
 
 def get_all_requirements(sysver_path: str) -> set[str]:
@@ -60,25 +41,28 @@ def get_all_requirements(sysver_path: str) -> set[str]:
     return requirements_set
 
 
-def get_all_anomalies(cmc_path: str) -> set[str]:
-
-    cmc_workbook = load_workbook(cmc_path, read_only=True, data_only=True)
+def get_all_anomalies(cmc_path: str) -> list[dict[str, str]]:
+    sheets = pd.read_excel(cmc_path, sheet_name=None, header=None)
     anomalies: list[dict[str, str]] = []
-    for worksheet in cmc_workbook.worksheets:
-        header_location = _find_header_row(worksheet, {"CFXID", "Headline", "Description"})
+    required_headers = {"CFXID", "Headline", "Description"}
+
+    for sheet_name, frame in sheets.items():
+        header_location = None
+        for row_number in range(min(frame.shape[0], 20)):
+            headers = {_display_value(value): column_number for column_number, value in enumerate(frame.iloc[row_number].tolist()) if _display_value(value)}
+            if required_headers.issubset(headers):
+                header_location = row_number, headers
+                break
+
         if header_location is None:
-            logger_config.print_and_log_error(f"Header line not found in {worksheet}")
+            logger_config.print_and_log_error(f"Header line not found in sheet {sheet_name}")
             continue
 
         header_row, headers = header_location
-        cfxid_column = headers[_normalized("CFXID")]
-        headline_column = headers[_normalized("Headline")]
-        description_column = headers[_normalized("Description")]
-
-        for row_number in range(header_row + 1, worksheet.max_row + 1):
-            cfxid = _display_value(worksheet.cell(row_number, cfxid_column).value)
-            headline = _display_value(worksheet.cell(row_number, headline_column).value)
-            description = _display_value(worksheet.cell(row_number, description_column).value)
+        for _, row in frame.iloc[header_row + 1 :].iterrows():
+            cfxid = _display_value(row.iloc[headers["CFXID"]])
+            headline = _display_value(row.iloc[headers["Headline"]])
+            description = _display_value(row.iloc[headers["Description"]])
             if cfxid or headline or description:
                 anomalies.append(
                     {
@@ -87,7 +71,6 @@ def get_all_anomalies(cmc_path: str) -> set[str]:
                         "Description": description,
                     }
                 )
-    cmc_workbook.close()
 
     assert anomalies
     logger_config.print_and_log_info(f"{len(anomalies)} anomalies found")
@@ -106,6 +89,8 @@ def link_csv_and_sysver_requirements(sysver_excel_file_path: str, cmc_excel_file
     anomalies = get_all_anomalies(cmc_path)
     requirements_set = get_all_requirements(sysver_path)
 
+    anomalies_requirments_match = 0
+
     report: list[dict[str, Any]] = []
     excel_rows: list[tuple[str, str, str, str]] = []
     for requirement_id in requirements_set:
@@ -120,7 +105,8 @@ def link_csv_and_sysver_requirements(sysver_excel_file_path: str, cmc_excel_file
         )
         if matches:
             for anomaly in matches:
-                logger_config.print_and_log_info(f"{requirement_id} found in {anomaly.keys()}")
+                anomalies_requirments_match += 1
+                logger_config.print_and_log_info(f"{requirement_id} found in {anomaly["CFXID"]}")
                 excel_rows.append(
                     (
                         requirement_id,
@@ -132,21 +118,25 @@ def link_csv_and_sysver_requirements(sysver_excel_file_path: str, cmc_excel_file
         else:
             excel_rows.append((requirement_id, "", "", ""))
 
+    logger_config.print_and_log_info(f"{anomalies_requirments_match} anomalies_requirments_match found")
+
     output_directory = sysver_path.parent
     output_stem = f"{sysver_path.stem}_linked_cfx"
     excel_output_path = output_directory / f"{output_stem}.xlsx"
     json_output_path = output_directory / f"{output_stem}.json"
 
-    workbook = Workbook()
-    worksheet = workbook.active
-    worksheet.title = "Report"
-    worksheet.append(["Requirement ID", "CFXID", "Headline", "Description"])
-    for excel_row in excel_rows:
-        worksheet.append(excel_row)
-    workbook.save(excel_output_path)
+    with logger_config.stopwatch_with_label(f"Create {excel_output_path}"):
+        workbook = Workbook()
+        worksheet = workbook.active
+        worksheet.title = "Report"
+        worksheet.append(["Requirement ID", "CFXID", "Headline", "Description"])
+        for excel_row in excel_rows:
+            worksheet.append(excel_row)
+        workbook.save(excel_output_path)
 
-    with json_output_path.open("w", encoding="utf-8") as json_file:
-        json.dump(report, json_file, ensure_ascii=False, indent=2)
+    with logger_config.stopwatch_with_label(f"Create {json_output_path}"):
+        with json_output_path.open("w", encoding="utf-8") as json_file:
+            json.dump(report, json_file, ensure_ascii=False, indent=2)
 
 
 def main() -> None:
