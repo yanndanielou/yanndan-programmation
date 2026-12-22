@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -20,7 +21,7 @@ def _contains_requirement_id(requirement_id: str, text: str) -> bool:
     if not requirement_id or not text:
         return False
 
-    return bool(requirement_id) and requirement_id in text
+    return re.search(rf"(?<!\w){re.escape(requirement_id)}(?!\w)", text) is not None
 
 
 def get_all_requirements(sysver_path: str) -> set[str]:
